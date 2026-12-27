@@ -183,6 +183,12 @@ no key values are committed to this repository. Use a secret manager in producti
 | `MAX` | `MAX_API_KEY`, `MAX_API_SECRET` | `apiKey`, `apiSecret` |
 | `ICRYPEX` | `ICRYPEX_API_KEY`, `ICRYPEX_API_SECRET` | `apiKey`, `apiSecret` (base64 secret) |
 | `ZAIF` | `ZAIF_API_KEY`, `ZAIF_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITTRADE` | `BITTRADE_API_KEY`, `BITTRADE_API_SECRET`, `BITTRADE_SYMBOL` (optional), `BITTRADE_ACCOUNT_ID` (optional) | `apiKey`, `apiSecret`, optional `symbol`, `accountId` |
+| `COINSPH` | `COINSPH_API_KEY`, `COINSPH_API_SECRET`, `COINSPH_TOKEN` (optional) | `apiKey`, `apiSecret`, optional `token` (asset for transaction history) |
+| `BITOASIS` | `BITOASIS_API_TOKEN`, `BITOASIS_CURRENCY` (optional) | `token`, optional `currency` (asset for coin history) |
+| `HOTCOIN` | `HOTCOIN_API_KEY`, `HOTCOIN_API_SECRET`, `HOTCOIN_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `COINW` | `COINW_API_KEY`, `COINW_API_SECRET`, `COINW_CURRENCY_PAIR` (optional) | `apiKey`, `apiSecret`, optional `currencyPair` or `symbol` |
+| `BINGX` | `BINGX_API_KEY`, `BINGX_API_SECRET`, `BINGX_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -191,7 +197,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **107 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **113 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -340,6 +346,19 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 11 additions (6)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BITTRADE.png" width="64" height="64" alt="BitTrade"> | BitTrade | Japan | `BITTRADE` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://api-doc.bittrade.co.jp/) |
+| <img src="assets/icons/COINSPH.png" width="64" height="64" alt="Coins.ph"> | Coins.ph | Philippines | `COINSPH` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://docs.coins.ph/rest-api/) |
+| <img src="assets/icons/BITOASIS.png" width="64" height="64" alt="BitOasis"> | BitOasis | UAE / Middle East | `BITOASIS` | Bearer API token | Yes | No | [docs](https://api.bitoasis.net/doc) |
+| <img src="assets/icons/HOTCOIN.png" width="64" height="64" alt="Hotcoin"> | Hotcoin | Global crypto exchanges | `HOTCOIN` | Access key + secret key (HMAC-SHA256) | Yes | No | [docs](https://www.hotcoin.com/en_US/docs) |
+| <img src="assets/icons/COINW.png" width="64" height="64" alt="CoinW"> | CoinW | Global crypto exchanges | `COINW` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://www.coinw.com/api-doc/en/spot-trading/account/get-spot-account-balance) |
+| <img src="assets/icons/BINGX.png" width="64" height="64" alt="BingX"> | BingX | Global crypto exchanges | `BINGX` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://developers.bingx.com/api-docs?id=apikey-create&view=docs) |
+
+Day 11 notes: `BITTRADE` signs Huobi-style queries (`GET` + host + path + sorted encoded params) with HMAC-SHA256 and reads `/v1/account/accounts` and `/v1/account/accounts/{account-id}/balance`; trade history uses `/v1/order/matchresults` and needs the optional `symbol` credential. `COINSPH` signs the query string with HMAC-SHA256 and reads `/openapi/v1/account`; transaction history uses `/openapi/v1/asset/transaction/history` and needs the optional `token` credential. `BITOASIS` uses `Authorization: Bearer` and reads `/exchange/balances`, `/exchange/fiat-deposits` and `/exchange/fiat-withdrawals`; coin history uses `/exchange/coin-deposits/{currency}` and `/exchange/coin-withdrawals/{currency}` when the optional `currency` credential is set. `HOTCOIN` signs Huobi-style queries with HMAC-SHA256 and reads `/v1/balance` and `/v1/order/matchresults` (trade history needs the optional `symbol` credential). `COINW` signs sorted command parameters with HMAC-SHA256 and reads `POST /api/v1/private?command=returnBalances`; trade history uses `command=returnUTradeHistory` and needs the optional `currencyPair` or `symbol` credential. `BINGX` signs ASCII-sorted query parameters with HMAC-SHA256 and reads `/openApi/spot/v1/account/balance` and `/openApi/spot/v1/trade/myTrades` (fills need the optional `symbol` credential).
 
 ### Day 10 additions (6)
 

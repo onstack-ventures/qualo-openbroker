@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 10)
+## Tally (end of day 11)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 8) | 10 | 6 | 4 | 6 | 0 |
 | New global candidates (day 9) | 8 | 8 | 0 | 8 | 0 |
 | New global candidates (day 10) | 6 | 6 | 0 | 6 | 0 |
-| **Total checked** | **246** | **108** | **138** | **108** | **0** |
+| New global candidates (day 11) | 33 | 6 | 27 | 6 | 0 |
+| **Total checked** | **279** | **114** | **165** | **114** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -40,7 +41,11 @@ Day 9 added 8 built connectors (`BITOPRO`, `BTSE`, `BLOFIN`, `ZEBPAY`, `RIPIO`, 
 
 Day 10 added 6 built connectors (`BITRUE`, `CRYPTOMKT`, `GOPAX`, `WOOX`, `BITUNIX`, `COINTR`), re-checked the day 8 blocked names (all stay blocked) and swept 30 remaining territories and special regions (all failed). Built connectors now: 108 (`DEMO` + 107 live read-only connectors).
 
-The tally adds up: 108 built + 0 queued = 108 pass; 108 pass + 138 fail = 246 checked. The country sweep count is tracked in `plans/country-broker-research.md` and is reported separately from the global candidate tally.
+Day 11 added 6 built connectors (`BITTRADE`, `COINSPH`, `BITOASIS`, `HOTCOIN`, `COINW`, `BINGX`) from a wider global pool. `COINW` and `BINGX` were previously recorded as fail on day 7 and now pass after the public docs confirmed read-only default keys and the read endpoints and fields. Built connectors now: 114 (`DEMO` + 113 live read-only connectors).
+
+Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
+
+The tally adds up: 114 built + 0 queued = 114 pass; 114 pass + 165 fail = 279 checked. The country sweep count is tracked in `plans/country-broker-research.md` and is reported separately from the global candidate tally.
 
 ## Already built before day 1 (skip)
 
@@ -507,3 +512,57 @@ Pass and built (6):
 | CoinTR | `COINTR` | Turkey | pass | Official Spot API v2 docs: API key with Read-Only permission created in API Key Management, base64 HMAC-SHA256 signing; `/api/v2/spot/account/info`, `/api/v2/spot/account/assets` and `/api/v2/spot/trade/fills` fields documented | Yes | Yes | Yes | https://www.cointr.com/api-doc/common/quick-start |
 
 Fail (0) on the global list.
+
+## Day 11 — wider global candidate pool (2026-12-28)
+
+Queued passes to build: none. The country sweep is complete, so day 11 checked a wider global pool of brokers and exchanges in Asia, LatAm, the Gulf, Africa, Europe and Oceania. All six passing names were built. Two names that failed on day 7 (`COINW`, `BINGX`) were rechecked and now pass because the official docs now confirm read-only default keys plus the read endpoints and response fields. `TAPBIT` was rechecked and stays fail. `COINEX` was also rechecked and stays pass (already built).
+
+### New global candidates (33 checked, plus 3 rechecks)
+
+Pass and built (6):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BitTrade | `BITTRADE` | Japan | pass | Official API reference: API key created in My Page > API > Create API Key with Read permission as the default; HMAC-SHA256 signing; `/v1/account/accounts`, `/v1/account/accounts/{account-id}/balance` and `/v1/order/matchresults` fields documented | Yes | Yes | Yes | https://api-doc.bittrade.co.jp/ |
+| Coins.ph | `COINSPH` | Philippines | pass | Official REST API docs: API key created in Settings > General > API Management with Read only option, `X-COINS-APIKEY` and HMAC-SHA256 query signing; `/openapi/v1/account` and `/openapi/v1/asset/transaction/history` fields documented | Yes | Yes | Yes | https://docs.coins.ph/rest-api/ |
+| BitOasis | `BITOASIS` | UAE / Middle East | pass | Official Public API 1.0 docs: verified user creates a token in Settings > API Token Management with selectable permissions and OTP; `Authorization: Bearer`; `/exchange/balances`, `/exchange/fiat-deposits`, `/exchange/fiat-withdrawals`, `/exchange/coin-deposits/{currency}` and `/exchange/coin-withdrawals/{currency}` fields documented | Yes | Yes | Yes | https://api.bitoasis.net/doc |
+| Hotcoin | `HOTCOIN` | Global crypto exchanges | pass | Official API docs: API key created in API Management with Read permission; Huobi-style HMAC-SHA256 signing; `/v1/balance` and `/v1/order/matchresults` fields documented | Yes | Yes | Yes | https://www.hotcoin.com/en_US/docs |
+| CoinW | `COINW` | Global crypto exchanges | pass (recheck, was fail on day 7) | Official docs: key created in API Management; new keys are read-only by default and read-only creation needs no 2FA; HMAC-SHA256 signature with `api_key`, `timestamp`, `nonce` and `command`; `POST /api/v1/private?command=returnBalances` and `command=returnUTradeHistory` fields documented | Yes | Yes | Yes | https://www.coinw.com/api-doc/en/spot-trading/account/get-spot-account-balance |
+| BingX | `BINGX` | Global crypto exchanges | pass (recheck, was fail on day 7) | Official developer docs: key created in User Center > API Management; new keys are read-only by default; `X-BX-APIKEY` and HMAC-SHA256 over ASCII-sorted params; `/openApi/spot/v1/account/balance` and `/openApi/spot/v1/trade/myTrades` fields documented | Yes | Yes | Yes | https://developers.bingx.com/api-docs?id=apikey-create&view=docs |
+
+Fail / blocked (30 checked):
+
+| Name | Region | Reason kind | Reason |
+| --- | --- | --- | --- |
+| Bitazza | Thailand | Unverified self-serve | Official API docs describe account positions and key/signature auth, but the key is described as Bitazza-generated and a retail self-serve key flow was not verified |
+| XREX | Taiwan | No public API verified | No official public developer API with a retail self-serve account-read key and documented read endpoint found |
+| GDAC | South Korea | No public API verified | No official public developer API meeting the self-serve key and account-read rule found |
+| Bitpoint | Japan | Restricted integration | Official API key page says the API is available only for Money Forward ME, not as a general public developer API |
+| SBI VC Trade | Japan | No public API verified | No official public API that retail users can self-serve enable for account reads verified |
+| Reku | Indonesia | Public data only | Official API docs cover public market data; a self-serve retail key and private balance endpoint were not verified |
+| Coinhako | Singapore | Contact required | Official auth docs say to contact a Coinhako representative or email to arrange API access and register the public key |
+| Longbridge OpenAPI | Hong Kong | Approval required | Official overview says users must complete developer verification and apply for OpenAPI permission |
+| BitPreco | Brazil | Request by email | Official docs say API credentials are requested through the platform and sent by email; not confirmed as self-serve read-only |
+| BitcoinTrade | Brazil | Unverified self-serve | Balance endpoint and `balance_read` permission documented, but self-serve key creation without approval was not verified |
+| Brasil Bitcoin | Brazil | Unverified self-serve | Private balance and deposit endpoints documented, but self-serve key creation without approval was not verified |
+| Buenbit | Argentina | No public API | No qualifying official public developer API or self-serve key flow verified |
+| Lemon Cash | Argentina | No public API | No qualifying official public developer API or self-serve key flow verified |
+| Xapo Bank | Global / LatAm | No public API | No qualifying official public developer API or self-serve key flow verified |
+| Belo | Argentina | Business API only | Official APIs are for business treasury and end-user accounts; a retail self-serve key flow was not verified |
+| Kanga Exchange | Poland | Unverified self-serve | Wallet list endpoint and HMAC-SHA512 signing documented, but self-serve key creation was not verified |
+| Zonda | Poland | Merchant keys only | Official key instructions cover merchant Crypto Pay integrations; no retail exchange account read-only key verified |
+| Coinmetro | Europe / global | Unverified self-serve | Official REST collection shows JWT bearer reads, but a retail self-service read-only key flow was not verified |
+| Yellow Card | Africa | Payments API only | Documented keys are for the Payments API, not a retail exchange account read API |
+| Bitnob | Africa | Business API only | HMAC-authenticated API exists, but retail self-serve read-only exchange-account access was not established |
+| Rain | MENA / Gulf | Public data only | Official developer result is unauthenticated public market data, not a private account API |
+| Roqqu | Nigeria | Unverified read-only | Official docs show account credentials and address endpoints, but a retail self-serve read-only key for balances and history was not established |
+| Tapbit | Global | Contact required (recheck) | Official API page still asks users to email API support to use the API; stays fail |
+| CoinMENA | MENA / Gulf | No public API verified | No official primary docs for a self-serve retail read-only account API found |
+| BitVenus | Global | No public API verified | No qualifying self-serve retail read-only account API verified |
+| Emirex | Global | No public API verified | No qualifying self-serve retail read-only account API verified |
+| Coinsbit | Global | No public API verified | No qualifying self-serve retail read-only account API verified |
+| P2B | Global | No public API verified | No qualifying self-serve retail read-only account API verified |
+| LCX | Liechtenstein | Unverified self-serve | Key creation exists, but self-serve and read-only key access were not confirmed |
+| OSL | Hong Kong | Premium / institutional | Official API introduction says REST access is a premium feature for corporate, institutional, professional investor and omnibus clients; retail users are not eligible |
+
+No queued passes remain. No new country rows were added to `plans/country-broker-research.md` on day 11 because the country sweep is complete.

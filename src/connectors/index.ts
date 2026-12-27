@@ -108,6 +108,12 @@ import { GopaxConnector } from './gopax/index.js';
 import { WooxConnector } from './woox/index.js';
 import { BitunixConnector } from './bitunix/index.js';
 import { CointrConnector } from './cointr/index.js';
+import { BittradeConnector } from './bittrade/index.js';
+import { CoinsphConnector } from './coinsph/index.js';
+import { BitoasisConnector } from './bitoasis/index.js';
+import { HotcoinConnector } from './hotcoin/index.js';
+import { CoinwConnector } from './coinw/index.js';
+import { BingxConnector } from './bingx/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -219,5 +225,11 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new GopaxConnector())
     .register(new WooxConnector())
     .register(new BitunixConnector())
-    .register(new CointrConnector());
+    .register(new CointrConnector())
+    .register(new BittradeConnector())
+    .register(new CoinsphConnector())
+    .register(new BitoasisConnector())
+    .register(new HotcoinConnector())
+    .register(new CoinwConnector())
+    .register(new BingxConnector());
 }
