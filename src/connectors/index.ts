@@ -114,6 +114,14 @@ import { BitoasisConnector } from './bitoasis/index.js';
 import { HotcoinConnector } from './hotcoin/index.js';
 import { CoinwConnector } from './coinw/index.js';
 import { BingxConnector } from './bingx/index.js';
+import { LatokenConnector } from './latoken/index.js';
+import { BiconomyConnector } from './biconomy/index.js';
+import { BigoneConnector } from './bigone/index.js';
+import { WeexConnector } from './weex/index.js';
+import { UpbitSgConnector } from './upbitsg/index.js';
+import { UpbitIdConnector } from './upbitid/index.js';
+import { UpbitThConnector } from './upbitth/index.js';
+import { StarlingConnector } from './starling/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -231,5 +239,13 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new BitoasisConnector())
     .register(new HotcoinConnector())
     .register(new CoinwConnector())
-    .register(new BingxConnector());
+    .register(new BingxConnector())
+    .register(new LatokenConnector())
+    .register(new BiconomyConnector())
+    .register(new BigoneConnector())
+    .register(new WeexConnector())
+    .register(new UpbitSgConnector())
+    .register(new UpbitIdConnector())
+    .register(new UpbitThConnector())
+    .register(new StarlingConnector());
 }

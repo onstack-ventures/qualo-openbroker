@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 11)
+## Tally (end of day 12)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 9) | 8 | 8 | 0 | 8 | 0 |
 | New global candidates (day 10) | 6 | 6 | 0 | 6 | 0 |
 | New global candidates (day 11) | 33 | 6 | 27 | 6 | 0 |
-| **Total checked** | **279** | **114** | **165** | **114** | **0** |
+| New global candidates (day 12) | 48 | 8 | 40 | 8 | 0 |
+| **Total checked** | **327** | **122** | **205** | **122** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -42,6 +43,8 @@ Day 9 added 8 built connectors (`BITOPRO`, `BTSE`, `BLOFIN`, `ZEBPAY`, `RIPIO`, 
 Day 10 added 6 built connectors (`BITRUE`, `CRYPTOMKT`, `GOPAX`, `WOOX`, `BITUNIX`, `COINTR`), re-checked the day 8 blocked names (all stay blocked) and swept 30 remaining territories and special regions (all failed). Built connectors now: 108 (`DEMO` + 107 live read-only connectors).
 
 Day 11 added 6 built connectors (`BITTRADE`, `COINSPH`, `BITOASIS`, `HOTCOIN`, `COINW`, `BINGX`) from a wider global pool. `COINW` and `BINGX` were previously recorded as fail on day 7 and now pass after the public docs confirmed read-only default keys and the read endpoints and fields. Built connectors now: 114 (`DEMO` + 113 live read-only connectors).
+
+Day 12 added 8 built connectors (`LATOKEN`, `BICONOMY`, `BIGONE`, `WEEX`, `UPBIT_SG`, `UPBIT_ID`, `UPBIT_TH`, `STARLING`) from a wider global pool of 48 candidates. Built connectors now: 122 (`DEMO` + 121 live read-only connectors).
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -566,3 +569,69 @@ Fail / blocked (30 checked):
 | OSL | Hong Kong | Premium / institutional | Official API introduction says REST access is a premium feature for corporate, institutional, professional investor and omnibus clients; retail users are not eligible |
 
 No queued passes remain. No new country rows were added to `plans/country-broker-research.md` on day 11 because the country sweep is complete.
+
+## Day 12 — wider global candidate pool (2026-12-28, early run)
+
+Queued passes to build: none. The country sweep is complete, so day 12 checked a wider global pool of 48 brokers, banks and exchanges across Asia, Europe, the Americas, the Middle East and Africa. All eight passing names were built. `UPBIT_SG`, `UPBIT_ID` and `UPBIT_TH` are the separately documented Upbit Global deployments for Singapore, Indonesia and Thailand, with their own regional hosts and API keys. `STARLING` passed an early check and was built in the same run.
+
+### New global candidates (48 checked)
+
+Pass and built (8):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LATOKEN | `LATOKEN` | Global crypto exchanges | pass | Official API v2 docs and key guide: a key created in Profile > API Keys can use the Read Only permission set; `X-LA-APIKEY` and `X-LA-SIGNATURE` with HMAC-SHA256 over `GET` + path + query string; `/v2/auth/account` (balances) and `/v2/auth/trade` fields documented | Yes | Yes | Yes | https://api.latoken.com/doc/v2 |
+| Biconomy | `BICONOMY` | Global crypto exchanges | pass | Official V3 API docs: a signed-up user creates a key in API Management with fine-grained scopes `asset.read` and `spot.read`; `X-API-KEY`, `X-API-SIGN` (HMAC-SHA256 over sorted query plus timestamp) and `X-API-TIMESTAMP`; `/api/v3/account/assets` and `/api/v3/trade/myTrades` fields documented | Yes | Yes | Yes | https://github.com/BiconomyOfficial/APIDocs |
+| BigONE | `BIGONE` | Global crypto exchanges | pass | Official API docs and API key setup: a user creates a key in API Settings with selectable read scopes (view account balance, view trade information, view deposit and withdrawal history); per-request HS256 JWT (`OpenAPIV2`, API key, nanosecond nonce); `/viewer/accounts`, `/viewer/trades`, `/viewer/deposits` and `/viewer/withdrawals` fields documented | Yes | Yes | Yes | https://open.big.one/docs |
+| WEEX | `WEEX` | Global crypto exchanges | pass | Official API docs and help guide: a key created in Account > API Management defaults to Read Only; `ACCESS-KEY`, `ACCESS-SIGN` (base64 HMAC-SHA256 over timestamp + method + path + query), `ACCESS-PASSPHRASE` and `ACCESS-TIMESTAMP`; spot `/api/v3/account` and `/api/v3/myTrades` fields documented | Yes | Yes | Yes | https://www.weex.com/api-doc/products/spot/QuickStart/GeneralInformation |
+| Upbit Singapore | `UPBIT_SG` | Asia-Pacific | pass | Official Upbit Global docs: API key issued in My Profile > Open API with View Account permission; JWT HS256 bearer token; `GET /v1/accounts` and `GET /v1/orders`; Singapore host `https://sg-api.upbit.com` | Yes | Yes | Yes | https://global-docs.upbit.com/ |
+| Upbit Indonesia | `UPBIT_ID` | Asia-Pacific | pass | Official Upbit Global docs: API key issued in My Profile > Open API with View Account permission; JWT HS256 bearer token; `GET /v1/accounts` and `GET /v1/orders`; Indonesia host `https://api.upbit.co.id` | Yes | Yes | Yes | https://global-docs.upbit.com/ |
+| Upbit Thailand | `UPBIT_TH` | Asia-Pacific | pass | Official Upbit Global docs: API key issued in My Profile > Open API with View Account permission; JWT HS256 bearer token; `GET /v1/accounts` and `GET /v1/orders`; Thailand host `https://th-api.upbit.com` | Yes | Yes | Yes | https://global-docs.upbit.com/ |
+| Starling Bank | `STARLING` | United Kingdom & Europe | pass | Official developer docs and permissions page: customer creates a personal access token in the Developer Portal and selects read scopes (`balance:read`, `transaction:read`); Bearer token; `GET /api/v2/accounts`, `/api/v2/accounts/{accountUid}/balance` and `/api/v2/feed/account/{accountUid}/category/{categoryUid}/paginated-transactions` fields documented | Yes | Yes (bank API) | Yes | https://developer.starlingbank.com/docs |
+
+Fail / blocked (40 checked):
+
+| Name | Region | Reason kind | Reason |
+| --- | --- | --- | --- |
+| OrangeX | Global | Unverified key flow | OAuth/private methods are documented, but a user-facing self-serve grant flow and an exact private read endpoint schema were not verified |
+| Ourbit | Global | Unverified self-serve | Key creation and read-only permission are documented, but the balance read applies to master-created subaccount keys; an own-account read-only key with balance endpoint was not confirmed |
+| XeggeX | Global | Unverified read-only | Auth and endpoints are documented, but self-serve key creation, a read-only permission and the private account schema were not verified |
+| CoinTiger | Global | Unverified read-only | Keys are created in account settings and private balance/history functions exist, but a read-only-only key permission was not confirmed |
+| GRVT | Global | Unverified read-only | Docs say API keys are provisioned in the UI, but read-only permission and private read endpoint fields were not verified |
+| TradeOgre | Global | No public docs | No official docs confirming self-serve read-only key creation and private read endpoint schemas were found |
+| Bitforex | Global | No public docs | No current official docs confirming self-serve read-only account access were found |
+| Bitci | Turkey | No public docs | No official self-serve read-only key and private read schema were found |
+| Nexo | Global | No public docs | No official self-serve read-only account API docs were found |
+| Wirex | Global | No public docs | No official self-serve read-only account API docs were found |
+| Blockchain.com Exchange | Global | Unverified read-only | The `/accounts` endpoint and key creation are documented, but a read-only-only key scope was not confirmed |
+| Kuna | Ukraine / global | Unverified read-only | Private balance is documented, but a selectable read-only key permission was not confirmed |
+| CoinList Pro | United States / global | Unverified self-serve | Docs show `POST /keys` with a `read` option and `GET /balances`, but retail self-serve key creation in the current UI was not confirmed |
+| Tradovate | United States | Paid add-on | Official API access page says API access needs a paid add-on and a minimum account balance |
+| Binance.US | United States | Unverified read-only | Key creation and `/api/v3/account` are documented, but a read-only permission selection was not confirmed in the docs |
+| Webull Australia and Japan | Australia / Japan | Approval required | Individual API applications are reviewed and approval is expected to take 1-2 business days |
+| uSMART | Singapore | Eligibility limited | Open API is limited to customers with assets and requires an application; self-serve read-only access was not established |
+| OSL Indonesia | Indonesia | Unverified read-only | Read-only permission is described as covering market data, and an account-read endpoint under read-only alone was not verified |
+| Groww | India | Unverified self-serve | Holdings and positions endpoints exist, but free self-serve read-only credentials were not established |
+| Shoonya | India | Unverified read-only | Account-read endpoints are documented, but a distinct read-only credential permission was not established |
+| Fugle | Taiwan | Approval required | Trading API requires a service application, agreement, testing and review |
+| Swissquote | Switzerland | Institutional only | Public documentation describes institutional custody and trading APIs, not self-serve retail read-only keys |
+| CMC Markets | United Kingdom / Australia | No public docs | No official self-serve read-only account API documentation was verified |
+| XTB | Europe | No public docs | No current official self-serve read-only API credential or account-read docs were verified |
+| Monzo | United Kingdom | Unverified self-serve | `/accounts` is documented, but approval-free self-serve access and read-only scopes were not clearly established |
+| bunq | Europe | Paid plan | Read-only OAuth is documented, but API access depends on eligible paid plans |
+| Qonto | Europe | Unverified free access | Account reads are documented, but free, approval-free self-serve access was not clearly established |
+| Tide | United Kingdom | TPP required | Account and transaction reads are Open Banking APIs that need FCA/NCA-authorised TPP enrollment |
+| Stake | Australia | No public docs | No official self-serve read-only account API documentation was verified |
+| Superhero | Australia | Public data only | Found docs cover public blockchain account addresses, not a brokerage customer account API |
+| Sharesies | Australia / New Zealand | No public docs | No official self-serve read-only account API documentation was verified |
+| EasyEquities | South Africa | No public docs | No official self-serve read-only account API documentation was verified |
+| OVEX | South Africa | Unverified read-only | Dashboard key and Bearer auth are documented, but a read-only restriction and account-read schema were not verified |
+| PDAX | Philippines | No public docs | No official self-serve read-only account API documentation was verified |
+| CoinDeal | Global | No public docs | No qualifying official docs for an active self-serve read-only account API were verified |
+| Bit4You | Belgium | No public docs | No official self-serve read-only account API documentation was verified |
+| Kriptomat | Slovenia | No public docs | No official self-serve read-only account API documentation was verified |
+| Wallbit | LatAm | Unverified free access | API key creation with `read` permission and balance/transaction reads are documented, but no-paid-plan and no-approval access was not established |
+| Cocos Capital | Argentina | No public docs | No official self-serve read-only account API documentation was verified |
+| Fintual | Chile | No public docs | No official self-serve read-only account API documentation was verified |
+
+Note: Digital X (Mirae Asset) was checked and uses the same Digital X host and API as the built `KORBIT` connector, so it did not add a separate connector. No queued passes remain.

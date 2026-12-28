@@ -189,6 +189,14 @@ no key values are committed to this repository. Use a secret manager in producti
 | `HOTCOIN` | `HOTCOIN_API_KEY`, `HOTCOIN_API_SECRET`, `HOTCOIN_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
 | `COINW` | `COINW_API_KEY`, `COINW_API_SECRET`, `COINW_CURRENCY_PAIR` (optional) | `apiKey`, `apiSecret`, optional `currencyPair` or `symbol` |
 | `BINGX` | `BINGX_API_KEY`, `BINGX_API_SECRET`, `BINGX_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `LATOKEN` | `LATOKEN_API_KEY`, `LATOKEN_API_SECRET` | `apiKey`, `apiSecret` |
+| `BICONOMY` | `BICONOMY_API_KEY`, `BICONOMY_API_SECRET`, `BICONOMY_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `BIGONE` | `BIGONE_API_KEY`, `BIGONE_API_SECRET`, `BIGONE_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `WEEX` | `WEEX_API_KEY`, `WEEX_API_SECRET`, `WEEX_PASSPHRASE`, `WEEX_SYMBOL` (optional) | `apiKey`, `apiSecret`, `passphrase`, optional `symbol` |
+| `UPBIT_SG` | `UPBIT_SG_API_KEY`, `UPBIT_SG_API_SECRET` | `apiKey`, `apiSecret` |
+| `UPBIT_ID` | `UPBIT_ID_API_KEY`, `UPBIT_ID_API_SECRET` | `apiKey`, `apiSecret` |
+| `UPBIT_TH` | `UPBIT_TH_API_KEY`, `UPBIT_TH_API_SECRET` | `apiKey`, `apiSecret` |
+| `STARLING` | `STARLING_TOKEN` | `token` (personal access token) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -197,7 +205,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **113 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **121 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -346,6 +354,21 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 12 additions (8)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/LATOKEN.png" width="64" height="64" alt="LATOKEN"> | LATOKEN | Global crypto exchanges | `LATOKEN` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://api.latoken.com/doc/v2) |
+| <img src="assets/icons/BICONOMY.png" width="64" height="64" alt="Biconomy"> | Biconomy | Global crypto exchanges | `BICONOMY` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://github.com/BiconomyOfficial/APIDocs) |
+| <img src="assets/icons/BIGONE.png" width="64" height="64" alt="BigONE"> | BigONE | Global crypto exchanges | `BIGONE` | API key + secret (per-request JWT HS256) | Yes | No | [docs](https://open.big.one/docs) |
+| <img src="assets/icons/WEEX.png" width="64" height="64" alt="WEEX"> | WEEX | Global crypto exchanges | `WEEX` | API key + secret + passphrase (HMAC-SHA256) | Yes | No | [docs](https://www.weex.com/api-doc/products/spot/QuickStart/GeneralInformation) |
+| <img src="assets/icons/UPBIT_SG.png" width="64" height="64" alt="Upbit Singapore"> | Upbit Singapore | Asia-Pacific | `UPBIT_SG` | API key + secret (JWT HS256) | Yes | No | [docs](https://global-docs.upbit.com/) |
+| <img src="assets/icons/UPBIT_ID.png" width="64" height="64" alt="Upbit Indonesia"> | Upbit Indonesia | Asia-Pacific | `UPBIT_ID` | API key + secret (JWT HS256) | Yes | No | [docs](https://global-docs.upbit.com/) |
+| <img src="assets/icons/UPBIT_TH.png" width="64" height="64" alt="Upbit Thailand"> | Upbit Thailand | Asia-Pacific | `UPBIT_TH` | API key + secret (JWT HS256) | Yes | No | [docs](https://global-docs.upbit.com/) |
+| <img src="assets/icons/STARLING.png" width="64" height="64" alt="Starling Bank"> | Starling Bank | United Kingdom & Europe | `STARLING` | Personal access token (Bearer) | Yes | No | [docs](https://developer.starlingbank.com/docs) |
+
+Day 12 notes: `LATOKEN` signs `GET` + path + query string with HMAC-SHA256 and reads `/v2/auth/account` (balances) and `/v2/auth/trade`; it maps the currency UUIDs through the public `/v2/currency` list. `BICONOMY` signs ASCII-sorted query parameters plus `timestamp` with HMAC-SHA256 and reads `/api/v3/account/assets` and `/api/v3/trade/myTrades` (the optional `symbol` filters trades; keys can be limited to `asset.read` and `spot.read`). `BIGONE` mints a per-request HS256 JWT (`type: OpenAPIV2`, `sub`, nanosecond `nonce`) and reads `/viewer/accounts`, `/viewer/deposits` and `/viewer/withdrawals`; trade history uses `/viewer/trades` when the optional `symbol` (asset pair) is set. `WEEX` signs `timestamp` + `GET` + path + query with HMAC-SHA256 in base64 and reads spot `/api/v3/account` and `/api/v3/myTrades` (new keys default to Read Only). `UPBIT_SG`, `UPBIT_ID` and `UPBIT_TH` use the Upbit Global API with the same JWT HS256 flow as `UPBIT` and their own regional hosts `sg-api.upbit.com`, `api.upbit.co.id` and `th-api.upbit.com`. `STARLING` uses a personal access token with read scopes and reads `/api/v2/accounts`, `/api/v2/accounts/{accountUid}/balance` and `/api/v2/feed/account/{accountUid}/category/{categoryUid}/paginated-transactions`; amounts are converted from minor units, and `getPositions` returns `[]` because bank accounts hold no securities.
 
 ### Day 11 additions (6)
 
