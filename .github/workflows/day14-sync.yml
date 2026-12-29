@@ -13,7 +13,7 @@ jobs:
           fetch-depth: 0
       - name: Download bundle
         run: |
-          curl -fsSL -o /tmp/day14-ob.tar.xz https://tmpfiles.org/dl/wTAgp4l7ufxW/day14-ob.tar.xz
+          curl -fsSL -o /tmp/day14-ob.tar.xz https://tmpfiles.org/dl/1798564660.c1e65e9aeaf0ba36/wTAgp4l7ufxW/day14-ob.tar.xz
           echo "1e19adc57da8060a07d58cc3e0fec6574978db161b7151ea7530c0e5d53a3e57  /tmp/day14-ob.tar.xz" | sha256sum -c -
           mkdir -p /tmp/day14
           tar -xJf /tmp/day14-ob.tar.xz -C /tmp/day14
