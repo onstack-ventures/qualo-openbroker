@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 13)
+## Tally (end of day 15)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,9 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 11) | 33 | 6 | 27 | 6 | 0 |
 | New global candidates (day 12) | 48 | 8 | 40 | 8 | 0 |
 | New global candidates (day 13) | 48 | 8 | 40 | 8 | 0 |
-| **Total checked** | **375** | **130** | **245** | **130** | **0** |
+| Day 15 recheck (3 earlier fails now pass) | — | 3 | -3 | 3 | — |
+| New global candidates (day 15) | 8 | 0 | 8 | 0 | 0 |
+| **Total checked** | **383** | **133** | **250** | **133** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -48,6 +50,8 @@ Day 11 added 6 built connectors (`BITTRADE`, `COINSPH`, `BITOASIS`, `HOTCOIN`, `
 Day 12 added 8 built connectors (`LATOKEN`, `BICONOMY`, `BIGONE`, `WEEX`, `UPBIT_SG`, `UPBIT_ID`, `UPBIT_TH`, `STARLING`) from a wider global pool of 48 candidates. Built connectors now: 122 (`DEMO` + 121 live read-only connectors).
 
 Day 13 added 8 built connectors (`GIOTTUS`, `AZBIT`, `BEQUANT`, `PI42`, `FAMEEX`, `ABCEX`, `PARADEX`, `BEXC`) from a wider global pool of 48 candidates. Built connectors now: 130 (`DEMO` + 129 live read-only connectors).
+
+Day 15 added 3 built connectors (`WAZIRX`, `FOXBIT`, `INDODAX`) after rechecking earlier blocked names and checked 8 new candidates. Built connectors now: 133 (`DEMO` + 132 live read-only connectors).
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -704,3 +708,32 @@ Fail / blocked (40 checked):
 | Bilaxy | Global | Fail | No official API docs verified |
 
 Note: `BEXC` is the exchange ByteExchange (bexc.io). The eight new connectors are read only and place no orders. Built connectors now: 130 (`DEMO` + 129 live read-only connectors); checked 375, pass 130, fail 245.
+
+## Day 15 — recheck and wider global pool (2026-12-30)
+
+Queued passes to build: none. Day 15 rechecked three earlier blocked names where the official docs now publish self-serve keys, read-only permissions and response schemas, and checked 8 new candidates from the named list and global crypto exchanges. All three passing names were built in the same run.
+
+### Rechecked names now passing (3)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WazirX | `WAZIRX` | India | pass | Official API docs (updated Dec 2026): keys are created on the WazirX API keys page and default to Read-Only unless Spot Trade is enabled; HMAC-SHA256 query signing with `X-Api-Key`; `/sapi/v1/account`, `/sapi/v2/funds`, `/sapi/v1/crypto/withdraws` and `/sapi/v1/asset/transfer` fields documented | Yes | Yes | Yes | https://docs.wazirx.com/ |
+| Foxbit | `FOXBIT` | Latin America | pass | Official REST v3 docs and OpenAPI spec: a user creates an API key on the Foxbit platform with separate read, trade, deposit and withdrawal permissions; HMAC-SHA256 over timestamp + method + path + raw query with `X-FB-ACCESS-KEY`, `X-FB-ACCESS-TIMESTAMP` and `X-FB-ACCESS-SIGNATURE`; `/rest/v3/accounts` and `/rest/v3/accounts/{currency}/transactions` schemas documented | Yes | Yes | Yes | https://docs.foxbit.com.br/rest/v3/ |
+| Indodax | `INDODAX` | Southeast Asia | pass | Official Trade API v2 docs: a user creates a key at indodax.com/trade_api with the Reading (View Only) permission; `X-APIKEY` and `Sign` (HMAC-SHA256 over the query string with timestamp); `/api/v2/account`, `/api/v2/capital/deposit/hisrec` and `/api/v2/capital/withdraw/history` fields documented | Yes | Yes | Yes | https://github.com/btcid/indodax-official-api-docs |
+
+### New candidates checked (8, all fail)
+
+| Broker | Region | Result | Why |
+| --- | --- | --- | --- |
+| Scalable Capital | Europe | Fail | No official self-serve read-only account API docs verified |
+| Trade Republic | Europe | Fail | No official self-serve read-only account API docs verified |
+| Bourse Direct | France | Fail | No official self-serve read-only account API docs verified |
+| Bolero | Belgium | Fail | No official self-serve read-only account API docs verified |
+| Keytrade Bank | Belgium | Fail | No official self-serve read-only account API docs verified |
+| Zoomex | Global crypto exchanges | Fail | API docs not reachable and no official read-only key docs verified |
+| Coinzoom | United States | Fail | No official public self-serve read-only API docs verified |
+| PrimeXBT | Global crypto exchanges | Fail | No official public self-serve read-only API docs verified |
+
+Also probed without a new qualifying API: Kanga Exchange (redirects, key creation still unverified), Zonda (merchant keys only), Ourbit (own-account read-only balance still unconfirmed), Coinmetro (retail key flow still unverified), Bitpace and Orbix (no reachable official docs).
+
+Note: the three passes above were earlier recorded as fail (WazirX, Foxbit, Indodax) and are moved from fail to pass. Built connectors now: 133 (`DEMO` + 132 live read-only connectors); checked 383, pass 133, fail 250.

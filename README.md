@@ -205,6 +205,9 @@ no key values are committed to this repository. Use a secret manager in producti
 | `ABCEX` | `ABCEX_API_KEY`, `ABCEX_API_SECRET` | `apiKey` (public key), `apiSecret` (secret key) |
 | `PARADEX` | `PARADEX_TOKEN` | `token` (read-only API token) |
 | `BEXC` | `BEXC_API_KEY`, `BEXC_API_SECRET` | `apiKey`, `apiSecret` |
+| `WAZIRX` | `WAZIRX_API_KEY`, `WAZIRX_API_SECRET` | `apiKey`, `apiSecret` |
+| `FOXBIT` | `FOXBIT_API_KEY`, `FOXBIT_API_SECRET`, `FOXBIT_CURRENCY` (optional) | `apiKey`, `apiSecret`, optional `currency` |
+| `INDODAX` | `INDODAX_API_KEY`, `INDODAX_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -362,6 +365,16 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 15 additions (3)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/WAZIRX.png" width="64" height="64" alt="WazirX"> | WazirX | India | `WAZIRX` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://docs.wazirx.com/) |
+| <img src="assets/icons/FOXBIT.png" width="64" height="64" alt="Foxbit"> | Foxbit | Latin America | `FOXBIT` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://docs.foxbit.com.br/rest/v3/) |
+| <img src="assets/icons/INDODAX.png" width="64" height="64" alt="Indodax"> | Indodax | Southeast Asia | `INDODAX` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://github.com/btcid/indodax-official-api-docs) |
+
+Day 15 notes: `WAZIRX` signs the query string with HMAC-SHA256 and sends `X-Api-Key`; it reads `/sapi/v1/account`, `/sapi/v2/funds` (spot and futures wallets), `/sapi/v1/crypto/withdraws` and `/sapi/v1/asset/transfer` (spot to futures and futures to spot). New WazirX keys are read-only by default. `FOXBIT` signs `timestamp` + `GET` + path + raw query with HMAC-SHA256 and sends `X-FB-ACCESS-KEY`, `X-FB-ACCESS-TIMESTAMP` and `X-FB-ACCESS-SIGNATURE`; it reads `/rest/v3/accounts` and `/rest/v3/accounts/{currency}/transactions` (the optional `currency` credential selects the asset for movements). `INDODAX` uses the Trade API v2 with HMAC-SHA256 query signing and `X-APIKEY` and `Sign` headers; it reads `/api/v2/account`, `/api/v2/capital/deposit/hisrec` and `/api/v2/capital/withdraw/history`, and keys can be created self-serve with the Reading (View Only) permission.
 
 ### Day 13 additions (8)
 

@@ -130,6 +130,9 @@ import { FameexConnector } from './fameex/index.js';
 import { AbcexConnector } from './abcex/index.js';
 import { ParadexConnector } from './paradex/index.js';
 import { BexcConnector } from './bexc/index.js';
+import { WazirxConnector } from './wazirx/index.js';
+import { FoxbitConnector } from './foxbit/index.js';
+import { IndodaxConnector } from './indodax/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -263,5 +266,8 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new FameexConnector())
     .register(new AbcexConnector())
     .register(new ParadexConnector())
-    .register(new BexcConnector());
+    .register(new BexcConnector())
+    .register(new WazirxConnector())
+    .register(new FoxbitConnector())
+    .register(new IndodaxConnector());
 }

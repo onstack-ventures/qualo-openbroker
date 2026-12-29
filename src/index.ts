@@ -138,4 +138,7 @@ export { FameexConnector } from './connectors/fameex/index.js';
 export { AbcexConnector } from './connectors/abcex/index.js';
 export { ParadexConnector } from './connectors/paradex/index.js';
 export { BexcConnector } from './connectors/bexc/index.js';
+export { WazirxConnector } from './connectors/wazirx/index.js';
+export { FoxbitConnector } from './connectors/foxbit/index.js';
+export { IndodaxConnector } from './connectors/indodax/index.js';
 export type { GenericBrokerMetadata } from './connectors/generic/index.js';
