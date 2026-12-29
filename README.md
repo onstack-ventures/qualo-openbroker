@@ -197,6 +197,14 @@ no key values are committed to this repository. Use a secret manager in producti
 | `UPBIT_ID` | `UPBIT_ID_API_KEY`, `UPBIT_ID_API_SECRET` | `apiKey`, `apiSecret` |
 | `UPBIT_TH` | `UPBIT_TH_API_KEY`, `UPBIT_TH_API_SECRET` | `apiKey`, `apiSecret` |
 | `STARLING` | `STARLING_TOKEN` | `token` (personal access token) |
+| `GIOTTUS` | `GIOTTUS_API_KEY`, `GIOTTUS_API_SECRET`, `GIOTTUS_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `AZBIT` | `AZBIT_API_KEY`, `AZBIT_API_SECRET`, `AZBIT_CURRENCY_PAIR` (optional) | `apiKey`, `apiSecret`, optional `currencyPair` or `symbol` |
+| `BEQUANT` | `BEQUANT_API_KEY`, `BEQUANT_API_SECRET` | `apiKey`, `apiSecret` |
+| `PI42` | `PI42_API_KEY`, `PI42_API_SECRET` | `apiKey`, `apiSecret` |
+| `FAMEEX` | `FAMEEX_API_KEY`, `FAMEEX_API_SECRET`, `FAMEEX_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `ABCEX` | `ABCEX_API_KEY`, `ABCEX_API_SECRET` | `apiKey` (public key), `apiSecret` (secret key) |
+| `PARADEX` | `PARADEX_TOKEN` | `token` (read-only API token) |
+| `BEXC` | `BEXC_API_KEY`, `BEXC_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -354,6 +362,21 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 13 additions (8)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/GIOTTUS.png" width="64" height="64" alt="Giottus"> | Giottus | India | `GIOTTUS` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://api.giottus.com) |
+| <img src="assets/icons/AZBIT.png" width="64" height="64" alt="Azbit"> | Azbit | Global crypto exchanges | `AZBIT` | API public key + private key (HMAC-SHA256) | Yes | No | [docs](https://data.azbit.com/docs) |
+| <img src="assets/icons/BEQUANT.png" width="64" height="64" alt="Bequant"> | Bequant | Global crypto exchanges | `BEQUANT` | API key + secret (Basic auth) | Yes | No | [docs](https://api.bequant.io/) |
+| <img src="assets/icons/PI42.png" width="64" height="64" alt="Pi42"> | Pi42 | India | `PI42` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://docs.pi42.com/) |
+| <img src="assets/icons/FAMEEX.png" width="64" height="64" alt="FameEX"> | FameEX | Global crypto exchanges | `FAMEEX` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://fameexdocs.github.io/docs-v1/en/) |
+| <img src="assets/icons/ABCEX.png" width="64" height="64" alt="ABCEX"> | ABCEX | Global crypto exchanges | `ABCEX` | API public key + secret key (HMAC-SHA256) | Yes | No | [docs](https://abcex.readme.io/reference/intro) |
+| <img src="assets/icons/PARADEX.png" width="64" height="64" alt="Paradex"> | Paradex | Global crypto exchanges | `PARADEX` | Read-only API token (Bearer) | Yes | No | [docs](https://docs.paradex.trade/docs/trading/api-authentication) |
+| <img src="assets/icons/BEXC.png" width="64" height="64" alt="ByteExchange"> | ByteExchange | Global crypto exchanges | `BEXC` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://bexc.io/help/api-getting-started) |
+
+Day 13 notes: `GIOTTUS` signs a sorted query string (including `timestamp` and `recvWindow`) with HMAC-SHA256 and sends `X-GIOTTUS-APIKEY`; it reads `/api/v1/wallet` and `/api/v1/spot/trades` (trades need the optional `symbol`). `AZBIT` signs the public key, the exact URL and an optional timestamp with HMAC-SHA256 and sends `API-PublicKey`, `API-Signature` and `API-Timestamp`; it reads `/api/wallets/balances` and `/api/user/deals` (keys with the User info right are read only; the optional `currencyPair` filters deals). `BEQUANT` uses Basic auth with an API key and secret; it merges `/api/3/spot/balance`, `/api/3/wallet/balance` and `/api/3/futures/balance` and reads `/api/3/wallet/transactions` (a key right can be missing for one of the balance groups; the connector still returns the groups it can read). `PI42` signs the query string with HMAC-SHA256 and sends `api-key` and `signature` headers; it reads `/v1/wallet/futures-wallet/details`, `/v1/wallet/funding-wallet/details`, `/v1/positions/OPEN` and `/v1/user-data/trade-history`, and keys without trade permission can read them. `FAMEEX` signs `timestamp` + `GET` + path and query with HMAC-SHA256 and sends `X-CH-APIKEY`, `X-CH-TS` and `X-CH-SIGN`; it reads `/sapi/v1/account/balance` and `/sapi/v1/myTrades` (trades need the optional `symbol`). `ABCEX` signs `timestamp` + newline + method + newline + path and query with HMAC-SHA256 and sends `X-API-Key`, `X-API-Timestamp` and `X-API-Signature`; it reads the account overview and `/api/v1/wallet/transactions/list/my`; keys can be set to Reading level per category. `PARADEX` uses a read-only token from Key Management in the `Authorization: Bearer` header and reads `/v1/balance`, `/v1/positions` and `/v1/fills`. `BEXC` (ByteExchange) signs `timestamp` + `GET` + full path and query with HMAC-SHA256 and sends `X-BEXC-API-KEY`, `X-BEXC-TIMESTAMP` and `X-BEXC-SIGNATURE`; it reads `/wallet/balances` and `/order/history`, and keys can be created with the Read Only permission.
 
 ### Day 12 additions (8)
 

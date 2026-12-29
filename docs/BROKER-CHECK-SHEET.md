@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 12)
+## Tally (end of day 13)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 10) | 6 | 6 | 0 | 6 | 0 |
 | New global candidates (day 11) | 33 | 6 | 27 | 6 | 0 |
 | New global candidates (day 12) | 48 | 8 | 40 | 8 | 0 |
-| **Total checked** | **327** | **122** | **205** | **122** | **0** |
+| New global candidates (day 13) | 48 | 8 | 40 | 8 | 0 |
+| **Total checked** | **375** | **130** | **245** | **130** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -45,6 +46,8 @@ Day 10 added 6 built connectors (`BITRUE`, `CRYPTOMKT`, `GOPAX`, `WOOX`, `BITUNI
 Day 11 added 6 built connectors (`BITTRADE`, `COINSPH`, `BITOASIS`, `HOTCOIN`, `COINW`, `BINGX`) from a wider global pool. `COINW` and `BINGX` were previously recorded as fail on day 7 and now pass after the public docs confirmed read-only default keys and the read endpoints and fields. Built connectors now: 114 (`DEMO` + 113 live read-only connectors).
 
 Day 12 added 8 built connectors (`LATOKEN`, `BICONOMY`, `BIGONE`, `WEEX`, `UPBIT_SG`, `UPBIT_ID`, `UPBIT_TH`, `STARLING`) from a wider global pool of 48 candidates. Built connectors now: 122 (`DEMO` + 121 live read-only connectors).
+
+Day 13 added 8 built connectors (`GIOTTUS`, `AZBIT`, `BEQUANT`, `PI42`, `FAMEEX`, `ABCEX`, `PARADEX`, `BEXC`) from a wider global pool of 48 candidates. Built connectors now: 130 (`DEMO` + 129 live read-only connectors).
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -635,3 +638,69 @@ Fail / blocked (40 checked):
 | Fintual | Chile | No public docs | No official self-serve read-only account API documentation was verified |
 
 Note: Digital X (Mirae Asset) was checked and uses the same Digital X host and API as the built `KORBIT` connector, so it did not add a separate connector. No queued passes remain.
+
+## Day 13 — wider global candidate pool (2026-12-29)
+
+Queued passes to build: none. Day 13 checked a wider global pool of 48 brokers and exchanges across Asia, Europe, the Americas, the Middle East and Africa. All eight passing names were built in the same run.
+
+### New global candidates (48 checked)
+
+Pass and built (8):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Giottus | `GIOTTUS` | India | pass | Official API docs at api.giottus.com: a signed-up user creates an API key with granular permissions (wallets, orders, trade history); HMAC-SHA256 over the sorted query string with `X-GIOTTUS-APIKEY`; `/api/v1/wallet`, `/api/v1/spot/trades` and `/api/v1/public/exchange/symbols` fields documented | Yes | Yes | Yes | https://api.giottus.com |
+| Azbit | `AZBIT` | Global crypto exchanges | pass | Official docs and Swagger: a user creates a key in Dashboard > API settings with the User info read-only permission; `API-PublicKey`, `API-Signature` (HMAC-SHA256 over public key + URL + body + timestamp) and `API-Timestamp`; `/api/wallets/balances` and `/api/user/deals` fields documented | Yes | Yes | Yes | https://data.azbit.com/docs |
+| Bequant | `BEQUANT` | Global crypto exchanges | pass | Official API v3 reference: keys are created in the dashboard or Auth API with selectable rights (Payment information; Orderbook, History, Trading balance); Basic auth with key and secret; `/api/3/wallet/balance`, `/api/3/spot/balance`, `/api/3/wallet/transactions` and futures balance fields documented | Yes | Yes | Yes | https://api.bequant.io/ |
+| Pi42 | `PI42` | India | pass | Official docs at docs.pi42.com: a user creates an API key in the Pi42 app; `api-key` and `signature` (HMAC-SHA256 over query string with timestamp) headers; `/v1/wallet/futures-wallet/details`, `/v1/wallet/funding-wallet/details`, `/v1/positions/OPEN`, `/v1/user-data/trade-history` and `/v1/user-data/transaction-history` fields documented; endpoints do not need trade permission | Yes | Yes | Yes | https://docs.pi42.com/ |
+| FameEX | `FAMEEX` | Global crypto exchanges | pass | Official API docs and API Management guide: a user creates a key with 2FA and permissions can be edited to reading account information; `X-CH-APIKEY`, `X-CH-TS` and `X-CH-SIGN` (HMAC-SHA256 over timestamp + method + path and query + body); `/sapi/v1/account/balance`, `/sapi/v1/myTrades` and `/sapi/v1/symbols` fields documented | Yes | Yes | Yes | https://fameexdocs.github.io/docs-v1/en/ |
+| ABCEX | `ABCEX` | Global crypto exchanges | pass | Official API reference and API keys guide: a user creates a key in the profile and sets Reading level per permission category; `X-API-Key`, `X-API-Timestamp` and `X-API-Signature` (HMAC-SHA256 over timestamp + method + full path + body); account overview and `/api/v1/wallet/transactions/list/my` fields documented | Yes | Yes | Yes | https://abcex.readme.io/reference/intro |
+| Paradex | `PARADEX` | Global crypto exchanges | pass | Official authentication docs: a user creates a read-only token in account settings > Key Management > Read-only tab; `Authorization: Bearer <READONLY-TOKEN>`; `/v1/balance`, `/v1/positions`, `/v1/fills` and `/v1/transactions` fields documented | Yes | Yes | Yes | https://docs.paradex.trade/docs/trading/api-authentication |
+| ByteExchange | `BEXC` | Global crypto exchanges | pass | Official API getting started and docs at bexc.io: a user creates a key with Read Only or Trade permission; `X-BEXC-API-KEY`, `X-BEXC-TIMESTAMP` and `X-BEXC-SIGNATURE` (HMAC-SHA256 over timestamp + method + path and query + body hash); `/api/v1/wallet/balances`, `/api/v1/order/history` and `/api/v1/markets` documented | Yes | Yes | Yes | https://bexc.io/help/api-getting-started |
+
+Fail / blocked (40 checked):
+
+| Broker | Region | Result | Why |
+| --- | --- | --- | --- |
+| BTCC | Global | Fail | Spot API docs return 403; the futures guide is PDF only with a private heartbeat gateway, so the schema was unverified |
+| Currency.com | Europe / global | Fail | The API help FAQ returns 410; a read-only key permission was not verified |
+| Coinstore | Global | Fail | Read-only key permission is not documented |
+| ZB.com | Global | Fail | No official read-only API docs verified |
+| Bitbns | India | Fail | API docs are no longer maintained |
+| Bondora | Europe | Fail | P2P lending platform, not a broker; OAuth scopes only and no account-read API was built |
+| Mintos | Europe | Fail | No investor API |
+| EstateGuru | Europe | Fail | No public API |
+| Bux | Europe | Fail | No public API |
+| Nominex | Global | Fail | Exchange closed |
+| OKCoin | Global | Fail | Closed and rebranded to OKX |
+| Netcoins | Canada | Fail | API token is available by support contact only |
+| VirgoCX | Canada | Fail | API keys by contact only; service is paused |
+| Bitaroo | Australia | Fail | Video verification and a two-business-day review are required |
+| TradeZero | United States | Fail | API agreement required; no read-only scope |
+| RoboMarkets | Europe | Fail | No read-only API token |
+| Tokenize Xchange | Southeast Asia | Fail | API key request uses a JotForm, not self-serve |
+| Unocoin | India | Fail | Single API token with no read-only permission |
+| CoinSwitch PRO | India | Fail | Single Ed25519 key with no read-only permission |
+| 5paisa | India | Fail | All-in-one account and request form; no read-only scope |
+| ICICI Direct Breeze | India | Fail | No read-only scope |
+| Kotak Neo | India | Fail | No read-only scope |
+| Choice FinX | India | Fail | No read-only scope |
+| Mudrex | India | Fail | One key with no read-only permission |
+| TruBit | Latin America | Fail | Business API needs account-manager activation |
+| Shioaji (SinoPac) | Taiwan | Fail | SDK only; no plain REST API |
+| Bamboo | Southeast Asia | Fail | B2B partner API only |
+| Trove Finance | Africa / global | Fail | Google Form or B2B partner onboarding |
+| Chaka | Africa | Fail | B2B contact only |
+| Geojit | India | Fail | No public API docs |
+| Coinzix | Europe | Fail | No API docs |
+| Fisco | Japan | Fail | No API docs found |
+| BitStorage | Global | Fail | Old or defunct service; no current API key docs |
+| FxPro | United Kingdom / global | Fail | No official self-serve read-only account API docs verified |
+| Admirals | Europe | Fail | No official self-serve read-only account API docs verified |
+| Pepperstone | Australia / global | Fail | No self-serve read-only account API; cTrader Open API requires an application |
+| IC Markets | Australia / global | Fail | No official self-serve read-only account API docs verified |
+| OctaFX | Global | Fail | No official self-serve read-only account API docs verified |
+| AvaTrade | Global | Fail | No official self-serve read-only account API docs verified |
+| Bilaxy | Global | Fail | No official API docs verified |
+
+Note: `BEXC` is the exchange ByteExchange (bexc.io). The eight new connectors are read only and place no orders. Built connectors now: 130 (`DEMO` + 129 live read-only connectors); checked 375, pass 130, fail 245.

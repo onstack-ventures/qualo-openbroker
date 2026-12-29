@@ -122,6 +122,14 @@ import { UpbitSgConnector } from './upbitsg/index.js';
 import { UpbitIdConnector } from './upbitid/index.js';
 import { UpbitThConnector } from './upbitth/index.js';
 import { StarlingConnector } from './starling/index.js';
+import { GiottusConnector } from './giottus/index.js';
+import { AzbitConnector } from './azbit/index.js';
+import { BequantConnector } from './bequant/index.js';
+import { Pi42Connector } from './pi42/index.js';
+import { FameexConnector } from './fameex/index.js';
+import { AbcexConnector } from './abcex/index.js';
+import { ParadexConnector } from './paradex/index.js';
+import { BexcConnector } from './bexc/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -247,5 +255,13 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new UpbitSgConnector())
     .register(new UpbitIdConnector())
     .register(new UpbitThConnector())
-    .register(new StarlingConnector());
+    .register(new StarlingConnector())
+    .register(new GiottusConnector())
+    .register(new AzbitConnector())
+    .register(new BequantConnector())
+    .register(new Pi42Connector())
+    .register(new FameexConnector())
+    .register(new AbcexConnector())
+    .register(new ParadexConnector())
+    .register(new BexcConnector());
 }
