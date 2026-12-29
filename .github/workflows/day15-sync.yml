@@ -1,0 +1,38 @@
+name: day15-sync
+on:
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download bundle
+        run: |
+          curl -fsSL -o /tmp/day15-ob.tar.xz https://tmpfiles.org/dl/1798566960.2cf029a1e3ee45cc/wvAhpoKsVMAL/day15-ob.tar.xz
+          echo "a2bfeda677073df8333b42f5b388d24ed948565c57310e2de191c39a1b82c9a9  /tmp/day15-ob.tar.xz" | sha256sum -c -
+          mkdir -p /tmp/day15
+          tar -xJf /tmp/day15-ob.tar.xz -C /tmp/day15
+      - name: Apply files
+        run: |
+          cp -a /tmp/day15/ob/. .
+          git rm -q .github/workflows/day15-sync.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Commit and push
+        run: |
+          git config user.name "Jason Plumb"
+          git config user.email "jaymjplumb@gmail.com"
+          git add -A
+          git commit -m "Add day 15 global connectors (3) and update check sheet"
+          git pull --rebase origin main
+          git push origin main
