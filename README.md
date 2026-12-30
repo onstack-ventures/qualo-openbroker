@@ -208,6 +208,10 @@ no key values are committed to this repository. Use a secret manager in producti
 | `WAZIRX` | `WAZIRX_API_KEY`, `WAZIRX_API_SECRET` | `apiKey`, `apiSecret` |
 | `FOXBIT` | `FOXBIT_API_KEY`, `FOXBIT_API_SECRET`, `FOXBIT_CURRENCY` (optional) | `apiKey`, `apiSecret`, optional `currency` |
 | `INDODAX` | `INDODAX_API_KEY`, `INDODAX_API_SECRET` | `apiKey`, `apiSecret` |
+| `STRIKE` | `STRIKE_API_KEY` | `apiKey` (read scopes `partner.balances.read`, `partner.payout.read`, `partner.invoice.read`) |
+| `BINANCE_US` | `BINANCE_US_API_KEY`, `BINANCE_US_API_SECRET` | `apiKey`, `apiSecret` |
+| `XBO` | `XBO_API_KEY`, `XBO_API_SECRET` | `apiKey` (base64 secret), `apiSecret` |
+| `KALSHI` | `KALSHI_API_KEY`, `KALSHI_PRIVATE_KEY` | `apiKey` (key ID), `privateKey` (Ed25519 or RSA PEM) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -216,7 +220,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **121 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **136 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -365,6 +369,24 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 16 additions (1)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/STRIKE.png" width="64" height="64" alt="Strike"> | Strike | United States & Canada | `STRIKE` | API key (bearer) | Yes | No | [docs](https://docs.strike.me/) |
+
+Day 16 notes: `STRIKE` sends the API key as a bearer token and signs nothing. It reads `/v1/balances`, `/v1/payouts` and `/v1/invoices?status=PAID`. Create a key in the Strike Dashboard with the read scopes `partner.balances.read`, `partner.payout.read` and `partner.invoice.read`.
+
+### Day 17 additions (3)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BINANCE_US.png" width="64" height="64" alt="Binance.US"> | Binance.US | United States | `BINANCE_US` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://docs.binance.us/) |
+| <img src="assets/icons/XBO.png" width="64" height="64" alt="XBO"> | XBO | Global crypto exchanges | `XBO` | API key + base64 secret (HMAC-SHA256) | Yes | No | [docs](https://docs.xbo.com/) |
+| <img src="assets/icons/KALSHI.png" width="64" height="64" alt="Kalshi"> | Kalshi | United States | `KALSHI` | API key ID + private key (Ed25519 or RSA-PSS) | Yes | No | [docs](https://docs.kalshi.com/) |
+
+Day 17 notes: `BINANCE_US` signs its query string with HMAC-SHA256 and sends `X-MBX-APIKEY`; it reads `/api/v3/account`, `/sapi/v1/capital/deposit/hisrec` and `/sapi/v1/capital/withdraw/history`. API keys are created in API Management and need reading access only. `XBO` signs `timestamp + GET + path + base64(sha256(body))` with HMAC-SHA256 using the base64-decoded secret and sends `XBO-API-KEY`, `XBO-API-SIGN` and `XBO-API-TIMESTAMP`; it reads `/v1/wallet/accounts`, `/v1/transactions` and `/v1/fiat/transactions`. Client Area API Hub keys can be created with Custom permissions and Read alone is enough. `KALSHI` signs `timestamp + GET + /trade-api/v2 + path` with the private key (Ed25519 or RSA-PSS SHA-256) and sends `KALSHI-ACCESS-KEY`, `KALSHI-ACCESS-SIGNATURE` and `KALSHI-ACCESS-TIMESTAMP`; it reads `/portfolio/balance`, `/portfolio/positions`, `/portfolio/fills` and `/portfolio/credit_history` from the read host. Create a self-serve key with only read scopes, for example `read::portfolio_balance`.
 
 ### Day 15 additions (3)
 

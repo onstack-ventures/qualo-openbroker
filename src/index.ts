@@ -142,4 +142,7 @@ export { WazirxConnector } from './connectors/wazirx/index.js';
 export { FoxbitConnector } from './connectors/foxbit/index.js';
 export { IndodaxConnector } from './connectors/indodax/index.js';
 export { StrikeConnector } from './connectors/strike/index.js';
+export { BinanceUsConnector } from './connectors/binanceus/index.js';
+export { XboConnector } from './connectors/xbo/index.js';
+export { KalshiConnector } from './connectors/kalshi/index.js';
 export type { GenericBrokerMetadata } from './connectors/generic/index.js';

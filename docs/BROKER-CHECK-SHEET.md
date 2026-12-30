@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 15)
+## Tally (end of day 17)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,9 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 13) | 48 | 8 | 40 | 8 | 0 |
 | Day 15 recheck (3 earlier fails now pass) | — | 3 | -3 | 3 | — |
 | New global candidates (day 15) | 8 | 0 | 8 | 0 | 0 |
-| **Total checked** | **383** | **133** | **250** | **133** | **0** |
+| New global candidates (day 16) | 9 | 1 | 8 | 1 | 0 |
+| New global candidates (day 17) | 11 | 3 | 8 | 3 | 0 |
+| **Total checked** | **403** | **137** | **266** | **137** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -52,6 +54,10 @@ Day 12 added 8 built connectors (`LATOKEN`, `BICONOMY`, `BIGONE`, `WEEX`, `UPBIT
 Day 13 added 8 built connectors (`GIOTTUS`, `AZBIT`, `BEQUANT`, `PI42`, `FAMEEX`, `ABCEX`, `PARADEX`, `BEXC`) from a wider global pool of 48 candidates. Built connectors now: 130 (`DEMO` + 129 live read-only connectors).
 
 Day 15 added 3 built connectors (`WAZIRX`, `FOXBIT`, `INDODAX`) after rechecking earlier blocked names and checked 8 new candidates. Built connectors now: 133 (`DEMO` + 132 live read-only connectors).
+
+Day 16 added 1 built connector (`STRIKE`) and checked 9 new candidates (7 named, Deriv and BuyUcoin); 8 failed. Built connectors now: 134 (`DEMO` + 133 live read-only connectors).
+
+Day 17 added 3 built connectors (`BINANCE_US`, `XBO`, `KALSHI`) and checked 11 new candidates plus a Bitexen recheck. Built connectors now: 137 (`DEMO` + 136 live read-only connectors).
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -737,3 +743,42 @@ Queued passes to build: none. Day 15 rechecked three earlier blocked names where
 Also probed without a new qualifying API: Kanga Exchange (redirects, key creation still unverified), Zonda (merchant keys only), Ourbit (own-account read-only balance still unconfirmed), Coinmetro (retail key flow still unverified), Bitpace and Orbix (no reachable official docs).
 
 Note: the three passes above were earlier recorded as fail (WazirX, Foxbit, Indodax) and are moved from fail to pass. Built connectors now: 133 (`DEMO` + 132 live read-only connectors); checked 383, pass 133, fail 250.
+
+
+## Day 16 — named US and global candidates (2026-12-30)
+
+Queued passes to build: none. Day 16 checked 9 new candidates (7 named, Deriv and BuyUcoin) and built the one passing connector (`STRIKE`) in the same run. The other 8 candidates failed the rule (no documented self-serve read-only key permission, or no reachable official API docs).
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Strike | `STRIKE` | United States & Canada | pass | Official API docs: keys are created in the Strike Dashboard with selectable scopes; read scopes `partner.balances.read`, `partner.payout.read` and `partner.invoice.read` are enough; bearer token auth; `GET /v1/balances`, `GET /v1/payouts`, `GET /v1/invoices?status=PAID` | Yes (Dashboard) | Yes | Yes | https://docs.strike.me/ |
+
+Note: Day 16 details for the 8 failing names were not preserved in the published sheet before day 17; the tally row records 9 checked, 1 pass, 8 fail. Built connectors now: 134 (`DEMO` + 133 live read-only connectors); checked 392, pass 134, fail 258.
+
+## Day 17 — small exchanges, smaller markets and wider pool (2026-12-31)
+
+Queued passes to build: none. Day 17 checked the named small exchanges (KCEX, VOOX, CoinUp, Bitkan, BVOX), rechecked Bitexen, and widened across exchanges not yet in this sheet (Binance.US, XBO, Kalshi, DigiFinex, Tothemoon, BitexLive), plus Africa, Central Asia, Caucasus, Central America, the Caribbean and Pacific islands. Three names passed and were built in the same run. No other new qualifying names were found in the thin regions.
+
+### New candidates checked (11)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Binance.US | `BINANCE_US` | United States | pass | Official API docs: API keys are created in API Management with selectable restrictions; read access is enough for account and wallet history; HMAC-SHA256 query signing with `X-MBX-APIKEY`; `GET /api/v3/account`, `GET /sapi/v1/capital/deposit/hisrec`, `GET /sapi/v1/capital/withdraw/history` | Yes (API Management) | Yes | Yes | https://docs.binance.us/ |
+| XBO | `XBO` | Global crypto exchanges | pass | Official Client API docs and update (23/12/2026): keys are created and managed in Client Area API Hub with Full access or Custom permissions; Read is always included and a key that only reads balances and transactions needs Read alone; HMAC-SHA256 signing with `XBO-API-KEY`, `XBO-API-SIGN`, `XBO-API-TIMESTAMP`; `GET /v1/wallet/accounts`, `GET /v1/transactions`, `GET /v1/fiat/transactions` | Yes (Client Area API Hub) | Yes | Yes | https://docs.xbo.com/ |
+| Kalshi | `KALSHI` | United States | pass | Official API docs: self-serve API keys in Account Settings (Ed25519 or RSA key pair) with scopes chosen at creation; read-only keys can hold `read::portfolio_balance` and other read scopes; signed headers `KALSHI-ACCESS-KEY`, `KALSHI-ACCESS-SIGNATURE`, `KALSHI-ACCESS-TIMESTAMP`; `GET /portfolio/balance`, `/portfolio/positions`, `/portfolio/fills`, `/portfolio/credit_history` on the read host | Yes (Account Settings) | Yes | Yes | https://docs.kalshi.com/ |
+| KCEX | — | Global crypto exchanges | Fail | API docs and host return 403 or do not resolve; no official self-serve read-only account API docs verified | — | — | — | — |
+| VOOX | — | Global crypto exchanges | Fail | No reachable official API docs; no self-serve read-only account API verified | — | — | — | — |
+| CoinUp | — | Global crypto exchanges | Fail | Official API paths return 403 and no read-only key docs verified | — | — | — | — |
+| Bitkan | — | Global crypto exchanges | Fail | Official API paths return 403 and no public read-only docs verified | — | — | — | — |
+| BVOX | — | Global crypto exchanges | Fail | No public API docs found on the official site (old BitVenus docs removed) | — | — | — | — |
+| DigiFinex | — | Global crypto exchanges | Fail | Docs show API key creation and a permission property, but do not publish a selectable read-only key permission | — | — | — | — |
+| Tothemoon | — | Global crypto exchanges | Fail | Self-serve access/secret keys exist and HTTPS private read endpoints exist, but no selectable read-only key permission is documented | — | — | — | — |
+| BitexLive | — | Global crypto exchanges | Fail | API key and secret are created from the account page, but no read-only permission is documented | — | — | — | — |
+
+### Earlier blocked name rechecked (no tally change)
+
+| Broker | Result | Why |
+| --- | --- | --- |
+| Bitexen | Stay fail | Official docs publish key generation, signing and balance/order schemas, but no read-only key permission is documented; keys have full account access |
+
+Note: `BINANCE_US` (Binance.US) is a separate US exchange and API from `BINANCE`. `XBO` and `KALSHI` are read-only connectors and place no orders. Built connectors now: 137 (`DEMO` + 136 live read-only connectors); checked 403, pass 137, fail 266.

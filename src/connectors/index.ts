@@ -134,6 +134,9 @@ import { WazirxConnector } from './wazirx/index.js';
 import { FoxbitConnector } from './foxbit/index.js';
 import { IndodaxConnector } from './indodax/index.js';
 import { StrikeConnector } from './strike/index.js';
+import { BinanceUsConnector } from './binanceus/index.js';
+import { XboConnector } from './xbo/index.js';
+import { KalshiConnector } from './kalshi/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -271,5 +274,8 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new WazirxConnector())
     .register(new FoxbitConnector())
     .register(new IndodaxConnector())
-    .register(new StrikeConnector());
+    .register(new StrikeConnector())
+    .register(new BinanceUsConnector())
+    .register(new XboConnector())
+    .register(new KalshiConnector());
 }
