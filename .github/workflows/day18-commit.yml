@@ -1,0 +1,34 @@
+name: day18-commit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply bundle
+        run: |
+          set -euo pipefail
+          curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1798743989.8dd42d09091213c5/wveIAvr6BKUw/day18.tar.xz" -o /tmp/day18.tar.xz
+          echo "0c09c619d9b925591980d3821f4166433c2c949a086e38f732865e9f2fab6471  /tmp/day18.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/day18.tar.xz
+      - name: Install, check and commit
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build
+          git config user.name "Jason Plumb"
+          git config user.email "jaymjplumb@gmail.com"
+          git add src/connectors/hibt/index.ts src/connectors/nonkyc/index.ts src/connectors/bitcoinde/index.ts src/connectors/lcx/index.ts src/connectors/index.ts src/index.ts test/connectors-batch18.test.ts assets/icons/HIBT.png assets/icons/NONKYC.png assets/icons/BITCOIN_DE.png assets/icons/LCX.png README.md docs/BROKER-CHECK-SHEET.md
+          git commit -m "Add Hibt, NonKYC, Bitcoin.de and LCX read-only connectors (day 18)"
+          git push origin HEAD:main
