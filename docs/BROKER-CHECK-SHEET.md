@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 17)
+## Tally (end of day 18)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,9 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 15) | 8 | 0 | 8 | 0 | 0 |
 | New global candidates (day 16) | 9 | 1 | 8 | 1 | 0 |
 | New global candidates (day 17) | 11 | 3 | 8 | 3 | 0 |
-| **Total checked** | **403** | **137** | **266** | **137** | **0** |
+| New global candidates (day 18) | 21 | 3 | 18 | 3 | 0 |
+| Day 18 recheck (`LCX` earlier fail now passes) | — | 1 | -1 | 1 | — |
+| **Total checked** | **424** | **141** | **283** | **141** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -58,6 +60,8 @@ Day 15 added 3 built connectors (`WAZIRX`, `FOXBIT`, `INDODAX`) after rechecking
 Day 16 added 1 built connector (`STRIKE`) and checked 9 new candidates (7 named, Deriv and BuyUcoin); 8 failed. Built connectors now: 134 (`DEMO` + 133 live read-only connectors).
 
 Day 17 added 3 built connectors (`BINANCE_US`, `XBO`, `KALSHI`) and checked 11 new candidates plus a Bitexen recheck. Built connectors now: 137 (`DEMO` + 136 live read-only connectors).
+
+Day 18 added 4 built connectors (`HIBT`, `NONKYC`, `BITCOIN_DE`, `LCX`). `LCX` was earlier recorded as fail and is moved to pass: its official FAQ confirms API keys are created self-serve with a Read and/or Write choice. Day 18 checked 21 new candidates (3 pass, 18 fail), rechecked `LCX` (fail to pass), `FUTU`, `POLONIEX` and `EXMO` (stay fail). Built connectors now: 141 (`DEMO` + 140 live read-only connectors).
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -782,3 +786,46 @@ Queued passes to build: none. Day 17 checked the named small exchanges (KCEX, VO
 | Bitexen | Stay fail | Official docs publish key generation, signing and balance/order schemas, but no read-only key permission is documented; keys have full account access |
 
 Note: `BINANCE_US` (Binance.US) is a separate US exchange and API from `BINANCE`. `XBO` and `KALSHI` are read-only connectors and place no orders. Built connectors now: 137 (`DEMO` + 136 live read-only connectors); checked 403, pass 137, fail 266.
+
+## Day 18 — wider exchange pool and LCX recheck (2026-12-31)
+
+Queued passes to build: none. The named start list (Tiger, PPI, OANDA, IG, Angel One, Kiwoom, Fyers, Dhan) is already built and was not checked again; moomoo is already built. Futu remains blocked: Futu OpenAPI still needs the local OpenD gateway and SDK, not a self-serve REST or OAuth key. The day 17 blocked names KCEX, VOOX, CoinUp, Bitkan, BVOX, DigiFinex, Tothemoon, BitexLive and Bitexen were not rechecked and keep their day 17 results.
+
+Day 18 checked 21 new candidates (3 pass, 18 fail), rechecked `LCX` (earlier fail, now pass) and rechecked `FUTU`, `POLONIEX` and `EXMO` (stay fail). Four names passed and were built in the same run: `HIBT`, `NONKYC`, `BITCOIN_DE` and `LCX`.
+
+### New candidates checked (21)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hibt | `HIBT` | Global crypto exchanges | pass | Official API docs: API key created in the app API management with permissions assigned at creation; separate query and trading permissions (`220013 No query permissions`, `220014 No trading permissions`); POST form-urlencoded with `X-ACCESS-KEY`, `X-TIMESTAMP`, `X-SIGNATURE`; HMAC-SHA256 hex over ASCII-sorted parameters including `reqTime` and `timestamp`; `POST /v1/account/balance`, `POST /v1/account/bill` | Yes (app API management, query permission only) | Yes | Yes | https://apidoc.hibt.co/hibt-openapi-en |
+| NonKYC | `NONKYC` | Global crypto exchanges | pass | Official REST docs: "Create an API key at Account → API. Enable only the permissions you need"; permissions `read`, `trade`, `withdraw`; `GET` endpoints require `read` permission; HMAC-SHA256 hex of `apiKey + fullUrl + body + nonce` with headers `X-API-KEY`, `X-API-NONCE`, `X-API-SIGN`; `GET /api/v2/balances`, `/getdeposits`, `/getwithdrawals`, `/account/trades` | Yes (Account → API, Read only) | Yes | Yes | https://api.nonkyc.io/ |
+| Bitcoin.de | `BITCOIN_DE` | Europe | pass | Official Trading API v4 docs: keys are created under 'mein Bitcoin.de' → 'Trading-API' and can be restricted to reading own account info with only as many permissions as needed; GET signature is HMAC-SHA256 hex over `GET#<fullUrl>#<apiKey>#<nonce>#d41d8cd98f00b204e9800998ecf8427e` with headers `X-API-KEY`, `X-API-NONCE`, `X-API-SIGNATURE`; `GET /v4/account`, `GET /v4/trades` | Yes (Trading-API permissions) | Yes | Yes | https://www.bitcoin.de/de/api/tapi/doc |
+| BYDFi | — | Global crypto exchanges | Fail | Official API docs blocked by Cloudflare/JS challenge; no official self-serve read-only key permission verified | — | — | — | — |
+| Bitop | — | Global crypto exchanges | Fail | Official site and API docs show a seized-domain notice; no reachable official docs | — | — | — | — |
+| Paymium | — | Europe | Fail | OAuth private reads are limited to fully verified and approved developers; not self-serve | — | — | — | — |
+| Websea | — | Global crypto exchanges | Fail | API token and secret exist, but no read-only key permission is documented | — | — | — | — |
+| SafeTrade | — | Global crypto exchanges | Fail | Official docs blocked by Cloudflare; no read-only key docs verified | — | — | — | — |
+| Hata | — | Asia-Pacific | Fail | Official docs blocked by Cloudflare; no read-only key docs verified | — | — | — | — |
+| AlphaX | — | Global crypto exchanges | Fail | API docs require sign-in; no public self-serve read-only docs verified | — | — | — | — |
+| NBX | — | Global crypto exchanges | Fail | Official API docs blocked by Cloudflare; no read-only key docs verified | — | — | — | — |
+| Bitcastle | — | Global crypto exchanges | Fail | API key/docs page returns 404; no official read-only docs verified | — | — | — | — |
+| BitDelta | — | Global crypto exchanges | Fail | Official docs are a JS-only SPA with no verified read-only key docs | — | — | — | — |
+| PointPay | — | Global crypto exchanges | Fail | Official docs are a JS-only SPA with no verified read-only key docs | — | — | — | — |
+| ChainEx | — | Global crypto exchanges | Fail | Logistics and delivery API, not a broker or exchange account API | — | — | — | — |
+| BTCBOX | — | Asia-Pacific | Fail | No reachable official self-serve read-only API docs verified | — | — | — | — |
+| Globe | — | Global crypto exchanges | Fail | No reachable official self-serve read-only API docs verified | — | — | — | — |
+| Metal X | — | Global crypto exchanges | Fail | No reachable official self-serve read-only API docs verified | — | — | — | — |
+| Bittime | — | Southeast Asia | Fail | Official API docs exist, but do not publish a selectable read-only key permission; only a third-party guide mentions default Read-Only | — | — | — | — |
+| CoinList | — | Global crypto exchanges | Fail | Exchange service ended; no active self-serve API | — | — | — | — |
+| Bibox | — | Global crypto exchanges | Fail | Official docs blocked by Cloudflare and exchange status uncertain; no verified read-only key docs | — | — | — | — |
+
+### Rechecks (no new names counted)
+
+| Broker | Result | Why |
+| --- | --- | --- |
+| LCX | Moved fail → pass | Official API docs publish key/secret signing and `/api/balances`, `/api/uHistory`; the official LCX FAQ "How to Generate API Keys and Secret Keys?" says to create an API key and select Read and/or Write, so a self-serve read-only key is confirmed. Built as `LCX`. |
+| Futu | Stay fail | Official Futu OpenAPI still needs the local OpenD gateway and SDK; no self-serve REST or OAuth key for retail users verified. |
+| Poloniex | Stay fail | Signing and endpoints are documented, but no official self-serve read-only key permission page found. |
+| EXMO | Stay fail | No official confirmation of a self-serve read-only key permission. |
+
+Note: Day 18 new-candidate count is 21 checked = 3 pass + 18 fail. The `LCX` recheck moves one earlier fail to pass (−1 fail, +1 pass) without adding to checked. Built connectors now: 141 (`DEMO` + 140 live read-only connectors); checked 424, pass 141, fail 283.

@@ -145,4 +145,8 @@ export { StrikeConnector } from './connectors/strike/index.js';
 export { BinanceUsConnector } from './connectors/binanceus/index.js';
 export { XboConnector } from './connectors/xbo/index.js';
 export { KalshiConnector } from './connectors/kalshi/index.js';
+export { HibtConnector } from './connectors/hibt/index.js';
+export { NonKycConnector } from './connectors/nonkyc/index.js';
+export { BitcoinDeConnector } from './connectors/bitcoinde/index.js';
+export { LcxConnector } from './connectors/lcx/index.js';
 export type { GenericBrokerMetadata } from './connectors/generic/index.js';

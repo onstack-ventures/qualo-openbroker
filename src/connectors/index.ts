@@ -137,6 +137,10 @@ import { StrikeConnector } from './strike/index.js';
 import { BinanceUsConnector } from './binanceus/index.js';
 import { XboConnector } from './xbo/index.js';
 import { KalshiConnector } from './kalshi/index.js';
+import { HibtConnector } from './hibt/index.js';
+import { NonKycConnector } from './nonkyc/index.js';
+import { BitcoinDeConnector } from './bitcoinde/index.js';
+import { LcxConnector } from './lcx/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -277,5 +281,9 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new StrikeConnector())
     .register(new BinanceUsConnector())
     .register(new XboConnector())
-    .register(new KalshiConnector());
+    .register(new KalshiConnector())
+    .register(new HibtConnector())
+    .register(new NonKycConnector())
+    .register(new BitcoinDeConnector())
+    .register(new LcxConnector());
 }

@@ -212,6 +212,10 @@ no key values are committed to this repository. Use a secret manager in producti
 | `BINANCE_US` | `BINANCE_US_API_KEY`, `BINANCE_US_API_SECRET` | `apiKey`, `apiSecret` |
 | `XBO` | `XBO_API_KEY`, `XBO_API_SECRET` | `apiKey` (base64 secret), `apiSecret` |
 | `KALSHI` | `KALSHI_API_KEY`, `KALSHI_PRIVATE_KEY` | `apiKey` (key ID), `privateKey` (Ed25519 or RSA PEM) |
+| `HIBT` | `HIBT_API_KEY`, `HIBT_API_SECRET` | `apiKey`, `apiSecret` |
+| `NONKYC` | `NONKYC_API_KEY`, `NONKYC_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITCOIN_DE` | `BITCOIN_DE_API_KEY`, `BITCOIN_DE_API_SECRET` | `apiKey`, `apiSecret` |
+| `LCX` | `LCX_API_KEY`, `LCX_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -220,7 +224,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **136 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **140 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -377,6 +381,17 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/STRIKE.png" width="64" height="64" alt="Strike"> | Strike | United States & Canada | `STRIKE` | API key (bearer) | Yes | No | [docs](https://docs.strike.me/) |
 
 Day 16 notes: `STRIKE` sends the API key as a bearer token and signs nothing. It reads `/v1/balances`, `/v1/payouts` and `/v1/invoices?status=PAID`. Create a key in the Strike Dashboard with the read scopes `partner.balances.read`, `partner.payout.read` and `partner.invoice.read`.
+
+### Day 18 additions (4)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/HIBT.png" width="64" height="64" alt="Hibt"> | Hibt | Global crypto exchanges | `HIBT` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://apidoc.hibt.co/hibt-openapi-en) |
+| <img src="assets/icons/NONKYC.png" width="64" height="64" alt="NonKYC"> | NonKYC | Global crypto exchanges | `NONKYC` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://api.nonkyc.io/) |
+| <img src="assets/icons/BITCOIN_DE.png" width="64" height="64" alt="Bitcoin.de"> | Bitcoin.de | Europe | `BITCOIN_DE` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://www.bitcoin.de/de/api/tapi/doc) |
+| <img src="assets/icons/LCX.png" width="64" height="64" alt="LCX"> | LCX | Europe | `LCX` | API key + secret (HMAC-SHA256, base64) | Yes | No | [docs](https://docs.lcx.com/) |
+
+Day 18 notes: `HIBT` posts form-urlencoded requests to `https://api.hibt0.com/user-open-api` and sends `X-ACCESS-KEY`, `X-TIMESTAMP` and `X-SIGNATURE`; the signature is HMAC-SHA256 hex over the ASCII-sorted parameters including `reqTime` and `timestamp`. It reads `/v1/account/balance` and `/v1/account/bill`. Create a key in the app API management and give it query permission only. `NONKYC` sends `X-API-KEY`, `X-API-NONCE` and `X-API-SIGN`; the signature is HMAC-SHA256 hex over `apiKey + fullUrl + body + nonce`. It reads `/api/v2/balances`, `/api/v2/getdeposits`, `/api/v2/getwithdrawals` and `/api/v2/account/trades`. In Account → API enable Read only. `BITCOIN_DE` sends `X-API-KEY`, `X-API-NONCE` and `X-API-SIGNATURE`; the signature is HMAC-SHA256 hex over `GET#<fullUrl>#<apiKey>#<nonce>#d41d8cd98f00b204e9800998ecf8427e`. It reads `/v4/account` and `/v4/trades`. In 'mein Bitcoin.de' → 'Trading-API' restrict the key to reading account information. `LCX` sends `x-access-key`, `x-access-sign` and `x-access-timestamp`; the signature is Base64 HMAC-SHA256 over `GET` + endpoint + `{}`. It reads `/api/balances` and `/api/uHistory`. The LCX FAQ says to create an API key and select Read and/or Write; choose Read.
 
 ### Day 17 additions (3)
 
