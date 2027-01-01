@@ -141,6 +141,15 @@ import { HibtConnector } from './hibt/index.js';
 import { NonKycConnector } from './nonkyc/index.js';
 import { BitcoinDeConnector } from './bitcoinde/index.js';
 import { LcxConnector } from './lcx/index.js';
+import { Bit2MeConnector } from './bit2me/index.js';
+import { CoinJarConnector } from './coinjar/index.js';
+import { LongbridgeConnector } from './longbridge/index.js';
+import { DigitalSurgeConnector } from './digitalsurge/index.js';
+import { WallbitConnector } from './wallbit/index.js';
+import { GrvtConnector } from './grvt/index.js';
+import { OurbitConnector } from './ourbit/index.js';
+import { GateTrConnector } from './gatetr/index.js';
+import { BrasilBitcoinConnector } from './brasilbitcoin/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -285,5 +294,14 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new HibtConnector())
     .register(new NonKycConnector())
     .register(new BitcoinDeConnector())
-    .register(new LcxConnector());
+    .register(new LcxConnector())
+    .register(new Bit2MeConnector())
+    .register(new CoinJarConnector())
+    .register(new LongbridgeConnector())
+    .register(new DigitalSurgeConnector())
+    .register(new WallbitConnector())
+    .register(new GrvtConnector())
+    .register(new OurbitConnector())
+    .register(new GateTrConnector())
+    .register(new BrasilBitcoinConnector());
 }

@@ -216,6 +216,15 @@ no key values are committed to this repository. Use a secret manager in producti
 | `NONKYC` | `NONKYC_API_KEY`, `NONKYC_API_SECRET` | `apiKey`, `apiSecret` |
 | `BITCOIN_DE` | `BITCOIN_DE_API_KEY`, `BITCOIN_DE_API_SECRET` | `apiKey`, `apiSecret` |
 | `LCX` | `LCX_API_KEY`, `LCX_API_SECRET` | `apiKey`, `apiSecret` |
+| `BIT2ME` | `BIT2ME_API_KEY`, `BIT2ME_API_SECRET` | `apiKey`, `apiSecret` |
+| `COINJAR` | `COINJAR_ACCESS_TOKEN` | `accessToken` |
+| `LONGBRIDGE` | `LONGBRIDGE_ACCESS_TOKEN` | `accessToken` |
+| `DIGITALSURGE` | `DIGITALSURGE_API_KEY` | `apiKey` |
+| `WALLBIT` | `WALLBIT_API_KEY` | `apiKey` |
+| `GRVT` | `GRVT_API_KEY` | `apiKey` (optional `subAccountId`) |
+| `OURBIT` | `OURBIT_API_KEY`, `OURBIT_API_SECRET` | `apiKey`, `apiSecret` |
+| `GATETR` | `GATETR_API_KEY`, `GATETR_API_SECRET` | `apiKey`, `apiSecret` |
+| `BRASILBITCOIN` | `BRASILBITCOIN_API_KEY`, `BRASILBITCOIN_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -224,7 +233,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **140 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **149 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -381,6 +390,22 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/STRIKE.png" width="64" height="64" alt="Strike"> | Strike | United States & Canada | `STRIKE` | API key (bearer) | Yes | No | [docs](https://docs.strike.me/) |
 
 Day 16 notes: `STRIKE` sends the API key as a bearer token and signs nothing. It reads `/v1/balances`, `/v1/payouts` and `/v1/invoices?status=PAID`. Create a key in the Strike Dashboard with the read scopes `partner.balances.read`, `partner.payout.read` and `partner.invoice.read`.
+
+### Day 22 additions (9)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BIT2ME.png" width="64" height="64" alt="Bit2Me"> | Bit2Me | Europe | `BIT2ME` | API key + secret (HMAC-SHA512) | Yes | No | [docs](https://api.bit2me.com/docs/wallet/rest-overview) |
+| <img src="assets/icons/COINJAR.png" width="64" height="64" alt="CoinJar"> | CoinJar Exchange | Asia-Pacific | `COINJAR` | Bearer token | Yes | No | [docs](https://docs.exchange.coinjar.com/reference/getting-started-trading-api) |
+| <img src="assets/icons/LONGBRIDGE.png" width="64" height="64" alt="Longbridge"> | Longbridge | Asia-Pacific | `LONGBRIDGE` | OAuth 2.0 Bearer token (`account.read`, `trade.read`) | Yes | No | [docs](https://open.longbridge.com/docs/getting-started) |
+| <img src="assets/icons/DIGITALSURGE.png" width="64" height="64" alt="Digital Surge"> | Digital Surge | Asia-Pacific | `DIGITALSURGE` | Bearer API key (read-only choice) | Yes | No | [docs](https://digitalsurge.com.au/docs/guides/authentication) |
+| <img src="assets/icons/WALLBIT.png" width="64" height="64" alt="Wallbit"> | Wallbit | Latin America | `WALLBIT` | API key (agent `read` permission) | Yes | No | [docs](https://developer.wallbit.io/docs/quickstart) |
+| <img src="assets/icons/GRVT.png" width="64" height="64" alt="GRVT"> | GRVT | Global crypto exchanges | `GRVT` | API key (View permission) | Yes | No | [docs](https://api-docs.grvt.io/api_setup/) |
+| <img src="assets/icons/OURBIT.png" width="64" height="64" alt="Ourbit"> | Ourbit | Global crypto exchanges | `OURBIT` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://www.ourbit.com/support/articles/17827791513175) |
+| <img src="assets/icons/GATETR.png" width="64" height="64" alt="Gate TR"> | Gate TR | Global crypto exchanges | `GATETR` | API key + secret (HMAC-SHA512) | Yes | No | [docs](https://www.gate.tr/docs/developers/apiv4/) |
+| <img src="assets/icons/BRASILBITCOIN.png" width="64" height="64" alt="Brasil Bitcoin"> | Brasil Bitcoin | Brazil / South America | `BRASILBITCOIN` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://brasilbitcoin.com.br/api/docs/) |
+
+Day 22 notes: `BIT2ME` sends `x-api-key`, `x-nonce` and `api-signature` (Base64 HMAC-SHA512 of the SHA256 of `nonce:pathWithQuery`) and reads `/v1/wallet/pocket` and `/v3/wallet/transaction`; create a key with Read permission. `COINJAR` uses `Authorization: Bearer <token>` and reads `/accounts`, `/fills` and `/transfers`; create a read-scope key in Settings → API Keys. `LONGBRIDGE` uses a self-serve OAuth 2.0 token with `account.read` and `trade.read` and reads `/v1/asset/account`, `/v1/asset/stock`, `/v1/asset/cashflow` and `/v1/trade/execution/history`. `DIGITALSURGE` uses `Authorization: Bearer <key>` and reads `/api/private/balances/` and `/api/private/wallet/all-transactions/`; choose read-only when creating the key. `WALLBIT` sends `X-API-Key` and reads `/api/public/v1/balance/checking` and `/api/public/v1/transactions`; create an agent with `read` permission. `GRVT` logs in at `POST https://edge.grvt.io/auth/api_key/login`, then sends the `gravity` cookie and `X-Grvt-Account-Id` to `/full/v1/account_summary`, `/full/v1/positions`, `/full/v1/fill_history`, `/full/v1/deposit_history` and `/full/v1/withdrawal_history`; the key needs only View permission. `OURBIT` sends `X-OURBIT-APIKEY` and an HMAC-SHA256 signed query, and reads `/api/v3/account`, `/api/v3/capital/deposit/hisrec`, `/api/v3/capital/withdraw/history` (and `/api/v3/myTrades` when a symbol is supplied); create a read-only key. `GATETR` is the separate Gate TR exchange (`https://api.gate.tr`) with Gate v4 signing and reads `/api/v4/spot/accounts` and `/api/v4/spot/my_trades`; set the spot group to read-only. `BRASILBITCOIN` sends `X-API-KEY` and `SIGNATURE` (HMAC-SHA256 of the exact query string) and reads `/api/v2/getUserBalances`, `/getUserCryptoDeposits`, `/getUserCryptoWithdraws`, `/getUserFiatDeposits`, `/getUserFiatWithdraws` and `/getUserTrades`; read endpoints need only an active key.
 
 ### Day 18 additions (4)
 

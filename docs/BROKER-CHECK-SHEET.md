@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 18)
+## Tally (end of day 22)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -37,7 +37,9 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 17) | 11 | 3 | 8 | 3 | 0 |
 | New global candidates (day 18) | 21 | 3 | 18 | 3 | 0 |
 | Day 18 recheck (`LCX` earlier fail now passes) | — | 1 | -1 | 1 | — |
-| **Total checked** | **424** | **141** | **283** | **141** | **0** |
+| New global candidates (day 22) | 7 | 2 | 5 | 2 | 0 |
+| Day 22 rechecks (7 earlier fails now pass) | — | 7 | -7 | 7 | — |
+| **Total checked** | **431** | **150** | **281** | **150** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -829,3 +831,48 @@ Day 18 checked 21 new candidates (3 pass, 18 fail), rechecked `LCX` (earlier fai
 | EXMO | Stay fail | No official confirmation of a self-serve read-only key permission. |
 
 Note: Day 18 new-candidate count is 21 checked = 3 pass + 18 fail. The `LCX` recheck moves one earlier fail to pass (−1 fail, +1 pass) without adding to checked. Built connectors now: 141 (`DEMO` + 140 live read-only connectors); checked 424, pass 141, fail 283.
+
+## Day 22 — target sweep to 150 built connectors (2027-01-01)
+
+Queued passes to build: none. Day 22 checked 7 new candidates (2 pass, 5 fail) and rechecked 7 earlier fails that now pass, adding 9 live read-only connectors in the same run. `BIT2ME`, `COINJAR`, `LONGBRIDGE`, `WALLBIT`, `OURBIT`, `GRVT` and `BRASILBITCOIN` move from fail to pass; `DIGITALSURGE` and `GATETR` are new passes. The target of 150 built connectors is reached: `DEMO` + 149 live read-only connectors. No live order is placed and nothing is wired into Qualo.
+
+### New candidates checked (7)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Digital Surge | `DIGITALSURGE` | Asia-Pacific | pass | Official API docs: API key created in Account Settings → API Keys with a read-only or read-and-write choice; `Authorization: Bearer`; `GET /api/private/balances/`, `GET /api/private/wallet/all-transactions/` with documented balance and transaction fields | Yes (Account Settings → API Keys, read-only choice) | Yes | Yes | https://digitalsurge.com.au/docs/guides/authentication |
+| Gate TR | `GATETR` | Global crypto exchanges | pass | Separate Turkish Gate exchange with its own host `https://api.gate.tr`; official APIv4 docs: self-serve keys at gate.tr/myaccount/apiv4keys with each group set to read-only; all GET requests are read; Gate v4 HMAC-SHA512 signing; `GET /api/v4/spot/accounts`, `GET /api/v4/spot/my_trades` | Yes (APIv4 key page, read-only per group) | Yes | Yes | https://www.gate.tr/docs/developers/apiv4/ |
+| Webot | — | Global crypto exchanges | Fail | Official open-api docs for US and EU say to contact the team to enable API whitelist before creating a key; not self-serve | — | — | — | https://open-api.webot.io/ |
+| GroveX | — | Global crypto exchanges | Fail | Key creation is self-serve, but no specific read-only key permission is documented | — | — | — | — |
+| Binance TR | — | Global crypto exchanges | Fail | Official docs do not publish a selectable read-only key permission; only say keys can be restricted to endpoint types | — | — | — | — |
+| Orionx | — | Latin America | Fail | Official API tutorial lists key permissions Trade, Stats and Send; no read-only permission is documented | — | — | — | — |
+| Bybit EU | — | Europe | Fail | Official EU help points to EU-specific PSD2/tax APIs; no reachable self-serve read-only account API reference verified | — | — | — | — |
+
+### Rechecks (7 moved fail → pass, others stay fail)
+
+| Broker | Result | Why |
+| --- | --- | --- |
+| Bit2Me | Moved fail → pass | Official docs: self-serve API key with Read permission; `x-api-key`, `x-nonce`, `api-signature` (Base64 HMAC-SHA512 over SHA256 of `nonce:pathWithQuery`); `GET /v1/wallet/pocket`, `GET /v3/wallet/transaction`; built as `BIT2ME`. |
+| CoinJar | Moved fail → pass | Official CoinJar Exchange docs: self-serve API keys in Settings → API Keys with read scope; Bearer token; `GET /accounts`, `GET /fills`, `GET /transfers`; built as `COINJAR`. |
+| Longbridge | Moved fail → pass | Official OpenAPI docs: self-serve OAuth 2.0 dynamic client registration with `account.read` and `trade.read` scopes; Bearer token; `GET /v1/asset/account`, `/v1/asset/stock`, `/v1/asset/cashflow`, `/v1/trade/execution/history`; built as `LONGBRIDGE`. |
+| Wallbit | Moved fail → pass | Official docs: create an API agent in the Wallbit account with `read` permission; `X-API-Key`; `GET /api/public/v1/balance/checking`, `GET /api/public/v1/transactions`; built as `WALLBIT`. |
+| Ourbit | Moved fail → pass | Official support article: each account creates personal API keys in Profile → API Management; read-only permissions cover spot and futures order and trade history; HMAC-SHA256 query signing; `GET /api/v3/account`, deposit and withdrawal history; built as `OURBIT`. |
+| GRVT | Moved fail → pass | Official API setup docs: API keys created in the UI with View permission (read-only access to trading and funding accounts); login at `/auth/api_key/login` returns `gravity` cookie and account id; `POST /full/v1/account_summary`, `/positions`, `/fill_history`, `/deposit_history`, `/withdrawal_history`; built as `GRVT`. |
+| Brasil Bitcoin | Moved fail → pass | Official REST v2 docs and dashboard Segurança & API key page: keys self-serve; read endpoints need only an active key; signed `X-API-KEY` and HMAC-SHA256 `SIGNATURE`; `GET /api/v2/getUserBalances`, crypto/fiat deposit and withdrawal history and `/getUserTrades`; built as `BRASILBITCOIN`. |
+| OSL | Stay fail | Official introduction still says API access is a premium feature for Corporate, Institutional, Professional Investor and omnibus clients; retail is not eligible despite the read-only key toggle. |
+| Uphold | Stay fail | REST API uses OAuth client credentials for businesses through the Enterprise Portal; personal API keys are not supported. |
+| Kanga | Stay fail | Official API docs publish key and signature setup only; no read-only key permission is documented. |
+| Coinmetro | Stay fail | Official docs do not document a self-serve read-only key flow. |
+| OVEX | Stay fail | Dashboard keys and Bearer auth exist, but the API reference documents no read-only permission restriction. |
+| Bitazza | Stay fail | No official self-serve read-only key permission verified. |
+| Kuna | Stay fail | Official docs site is not active; no current self-serve read-only docs verified. |
+| PDAX | Stay fail | API access requires institutional login/approval, not a self-serve retail key. |
+| Tokocrypto | Stay fail | Official docs do not publish a selectable read-only key permission; only say keys can be restricted to endpoint types. |
+| Busha | Stay fail | API is for Business accounts and payment flows, not a self-serve retail read-only account key. |
+| Roqqu | Stay fail | Secret key has full access; no read-only permission is documented. |
+| Bitex | Stay fail | Service migrated to HTX; no separate self-serve API remains. |
+| CoinMENA | Stay fail | API docs are password protected/business-only; no public self-serve read-only docs verified. |
+| ACE | Stay fail | No selectable read-only key permission documented. |
+| Cointree | Stay fail | No official API docs found. |
+
+Note: Day 22 new-candidate count is 7 checked = 2 pass + 5 fail. Seven rechecks move earlier fails to pass (−7 fail, +7 pass) without adding to checked. Built connectors now: 150 (`DEMO` + 149 live read-only connectors); checked 431, pass 150, fail 281; queued 0.
