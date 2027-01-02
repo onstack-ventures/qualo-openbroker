@@ -225,6 +225,18 @@ no key values are committed to this repository. Use a secret manager in producti
 | `OURBIT` | `OURBIT_API_KEY`, `OURBIT_API_SECRET` | `apiKey`, `apiSecret` |
 | `GATETR` | `GATETR_API_KEY`, `GATETR_API_SECRET` | `apiKey`, `apiSecret` |
 | `BRASILBITCOIN` | `BRASILBITCOIN_API_KEY`, `BRASILBITCOIN_API_SECRET` | `apiKey`, `apiSecret` |
+| `ARIES` | `ARIES_CLIENT_ID`, `ARIES_CLIENT_SECRET` | `clientId`, `clientSecret` (read scopes only, never `order:execution`) |
+| `PAYSERA` | `PAYSERA_ACCESS_TOKEN`, `PAYSERA_ACCOUNT_NUMBER` | `accessToken`, `accountNumber` (`EVP` + digits), optional `currency` |
+| `BINANCE_TH` | `BINANCE_TH_API_KEY`, `BINANCE_TH_API_SECRET`, `BINANCE_TH_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol`, `quoteCurrency` |
+| `OKX_TR` | `OKX_TR_API_KEY`, `OKX_TR_API_SECRET`, `OKX_TR_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `KUCOIN_TR` | `KUCOIN_TR_API_KEY`, `KUCOIN_TR_API_SECRET`, `KUCOIN_TR_PASSPHRASE`, `KUCOIN_TR_KEY_VERSION` (optional) | `apiKey`, `apiSecret`, `passphrase`, optional `keyVersion` |
+| `BYBIT_TR` | `BYBIT_TR_API_KEY`, `BYBIT_TR_API_SECRET` | `apiKey`, `apiSecret` |
+| `COINCATCH` | `COINCATCH_API_KEY`, `COINCATCH_API_SECRET`, `COINCATCH_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `FMFW` | `FMFW_API_KEY`, `FMFW_API_SECRET` | `apiKey`, `apiSecret` |
+| `YOBIT` | `YOBIT_API_KEY`, `YOBIT_API_SECRET` | `apiKey`, `apiSecret` (info-only key; trade/withdraw rights are rejected) |
+| `EXTENDED` | `EXTENDED_API_KEY` | `apiKey` (per sub-account; never supply the Stark private key) |
+| `LIGHTER` | `LIGHTER_ACCESS_TOKEN` | `accessToken` (`ro:` read-only token only) |
+| `NOVIG` | `NOVIG_API_KEY_ID`, `NOVIG_PRIVATE_KEY` | `apiKeyId`, `privateKey` (PKCS#8 PEM, `management::read` key only) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
@@ -233,8 +245,8 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **149 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
-has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
+OpenBroker ships **161 live read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+has one folder in `src/connectors/` and a 64x64 logo in `assets/icons/` (PNG, or SVG monogram for the day 23 additions). Connectors are
 read-only: they never place orders.
 
 ### United States & Canada (10)
@@ -406,6 +418,25 @@ Day 16 notes: `STRIKE` sends the API key as a bearer token and signs nothing. It
 | <img src="assets/icons/BRASILBITCOIN.png" width="64" height="64" alt="Brasil Bitcoin"> | Brasil Bitcoin | Brazil / South America | `BRASILBITCOIN` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://brasilbitcoin.com.br/api/docs/) |
 
 Day 22 notes: `BIT2ME` sends `x-api-key`, `x-nonce` and `api-signature` (Base64 HMAC-SHA512 of the SHA256 of `nonce:pathWithQuery`) and reads `/v1/wallet/pocket` and `/v3/wallet/transaction`; create a key with Read permission. `COINJAR` uses `Authorization: Bearer <token>` and reads `/accounts`, `/fills` and `/transfers`; create a read-scope key in Settings → API Keys. `LONGBRIDGE` uses a self-serve OAuth 2.0 token with `account.read` and `trade.read` and reads `/v1/asset/account`, `/v1/asset/stock`, `/v1/asset/cashflow` and `/v1/trade/execution/history`. `DIGITALSURGE` uses `Authorization: Bearer <key>` and reads `/api/private/balances/` and `/api/private/wallet/all-transactions/`; choose read-only when creating the key. `WALLBIT` sends `X-API-Key` and reads `/api/public/v1/balance/checking` and `/api/public/v1/transactions`; create an agent with `read` permission. `GRVT` logs in at `POST https://edge.grvt.io/auth/api_key/login`, then sends the `gravity` cookie and `X-Grvt-Account-Id` to `/full/v1/account_summary`, `/full/v1/positions`, `/full/v1/fill_history`, `/full/v1/deposit_history` and `/full/v1/withdrawal_history`; the key needs only View permission. `OURBIT` sends `X-OURBIT-APIKEY` and an HMAC-SHA256 signed query, and reads `/api/v3/account`, `/api/v3/capital/deposit/hisrec`, `/api/v3/capital/withdraw/history` (and `/api/v3/myTrades` when a symbol is supplied); create a read-only key. `GATETR` is the separate Gate TR exchange (`https://api.gate.tr`) with Gate v4 signing and reads `/api/v4/spot/accounts` and `/api/v4/spot/my_trades`; set the spot group to read-only. `BRASILBITCOIN` sends `X-API-KEY` and `SIGNATURE` (HMAC-SHA256 of the exact query string) and reads `/api/v2/getUserBalances`, `/getUserCryptoDeposits`, `/getUserCryptoWithdraws`, `/getUserFiatDeposits`, `/getUserFiatWithdraws` and `/getUserTrades`; read endpoints need only an active key.
+
+### Day 23 additions (12)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/ARIES.svg" width="64" height="64" alt="Aries"> | Aries | United States & Canada | `ARIES` | OAuth2 client credentials (read scopes) | Yes | No | [docs](https://www.aries.com/docs/api-reference/oauth2/client-credentials) |
+| <img src="assets/icons/PAYSERA.svg" width="64" height="64" alt="Paysera"> | Paysera | United Kingdom & Europe | `PAYSERA` | Personal access token (Bearer) | Yes | No | [docs](https://developers.paysera.com/guides/personal-access-token) |
+| <img src="assets/icons/BINANCE_TH.svg" width="64" height="64" alt="Binance TH"> | Binance TH | Asia-Pacific | `BINANCE_TH` | API key + secret (HMAC-SHA256, Read-only) | Yes | No | [docs](https://www.binance.th/api-docs/en/) |
+| <img src="assets/icons/OKX_TR.svg" width="64" height="64" alt="OKX TR"> | OKX TR | Global crypto exchanges | `OKX_TR` | API key + secret + passphrase (Read) | Yes | No | [docs](https://tr.okx.com/docs-v5/en/) |
+| <img src="assets/icons/KUCOIN_TR.svg" width="64" height="64" alt="KuCoin TR"> | KuCoin TR | Global crypto exchanges | `KUCOIN_TR` | API key + secret + passphrase (General) | Yes | No | [docs](https://www.kucoin.tr/docs/rest/account/basic-info/get-account-list-spot-margin-trade_hf) |
+| <img src="assets/icons/BYBIT_TR.svg" width="64" height="64" alt="Bybit TR"> | Bybit TR | Global crypto exchanges | `BYBIT_TR` | API key + secret (HMAC-SHA256, Read-Only) | Yes | No | [docs](https://bybit-exchange.github.io/docs/v5/guide) |
+| <img src="assets/icons/COINCATCH.svg" width="64" height="64" alt="CoinCatch"> | CoinCatch | Global crypto exchanges | `COINCATCH` | API key + secret + passphrase (Read-Only) | Yes | No | [docs](https://coincatch.github.io/github.io/en/spot/) |
+| <img src="assets/icons/FMFW.svg" width="64" height="64" alt="FMFW.io"> | FMFW.io | Global crypto exchanges | `FMFW` | API key + secret (Basic auth) | Yes | No | [docs](https://api.fmfw.io/) |
+| <img src="assets/icons/YOBIT.svg" width="64" height="64" alt="YoBit"> | YoBit | Global crypto exchanges | `YOBIT` | API key + secret (HMAC-SHA512, info only) | Yes | No | [docs](https://yobit.net/en/api) |
+| <img src="assets/icons/EXTENDED.svg" width="64" height="64" alt="Extended"> | Extended | Global crypto exchanges | `EXTENDED` | API key (`X-Api-Key`, read-only) | Yes | No | [docs](https://api.docs.extended.exchange/) |
+| <img src="assets/icons/LIGHTER.svg" width="64" height="64" alt="Lighter"> | Lighter | Global crypto exchanges | `LIGHTER` | Read-only token (`ro:`) | Yes | No | [docs](https://docs.lighter.xyz/developers/integration-guides/api-keys) |
+| <img src="assets/icons/NOVIG.svg" width="64" height="64" alt="Novig"> | Novig | United States & Canada | `NOVIG` | Signed API key (`management::read`) | Yes | No | [docs](https://docs.novig.com/api/api-keys) |
+
+Day 23 notes: `ARIES` exchanges the personal-token client credentials at `POST /v1/oauth2/token` (token re-exchanged per call, never stored) and reads `/v2/users/me/accounts`, `/v2/accounts/{id}/balance`, `/v1/accounts/{id}/positions` and `/v2/accounts/{id}/orders/history`; create the client with only `account:information`, `position:information` and `order:information`, never `order:execution`. There is no cash-activity endpoint, so transactions are executed orders only (90-day history cap; deposits, withdrawals and dividends are not included). `PAYSERA` sends the personal access token as a bearer token and reads the account full-balance and statements endpoints; the account number (`EVP` + digits) is a credential because PATs have no list-accounts endpoint, and statements are rate-limited to about 1 request/minute/account. `BINANCE_TH` is the separate Thai exchange (`https://api.binance.th`, Read-only scope) and reads `/api/v1/accountV2`, deposit/withdraw history, and `/api/v1/userTrades` when a `symbol` credential is supplied. `OKX_TR` uses the Turkey host `https://tr.okx.com` with a Read-permission key and reads `/api/v5/account/balance` and spot fills history (last 3 months). `KUCOIN_TR` uses `https://api.kucoin.tr` with a General-permission key (not Spot Trading/Transfer) and reads `/api/v1/accounts`, HF ledgers (3-day window) and withdrawals; deposits are not returned. `BYBIT_TR` uses `https://api.bybit.tr` with a Read-Only key and reads unified wallet balance, funding balance and the transaction log (7-day window per query). `COINCATCH` signs with `ACCESS-KEY/SIGN/TIMESTAMP/PASSPHRASE` (Read-Only permission only) and reads spot assets and bills. `FMFW` uses Basic auth with only the "Orderbook, History, Trading balance" right (wallet balance also needs "Payment information"; a 403 there is tolerated and noted) and reads spot/wallet balances and spot trade history. `YOBIT` posts signed form requests to `/tapi/` (`getInfo`, `TradeHistory`) and rejects keys with trade or withdraw rights — create an info-only key. `EXTENDED` sends `X-Api-Key` only (the Stark private key is the write credential and is rejected if supplied) and reads balance, positions, trades and asset operations. `LIGHTER` accepts only `ro:` read-only tokens (trading keys and expired tokens are rejected) and reads account, positions and trade/deposit/withdraw/transfer history. `NOVIG` accepts only `management::read` keys (scope is verified and over-privileged keys are rejected), signs requests with the Ed25519/P-256 private key, and reads subaccount balances, positions, fills and ledger transactions; Novig location checks (restricted states, VPN/proxy/Tor) can return HTTP 451. Day 23 icons are SVG monograms rather than PNG logos.
 
 ### Day 18 additions (4)
 

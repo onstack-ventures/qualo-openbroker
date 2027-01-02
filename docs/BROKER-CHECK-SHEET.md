@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 22)
+## Tally (end of day 23)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -39,7 +39,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | Day 18 recheck (`LCX` earlier fail now passes) | — | 1 | -1 | 1 | — |
 | New global candidates (day 22) | 7 | 2 | 5 | 2 | 0 |
 | Day 22 rechecks (7 earlier fails now pass) | — | 7 | -7 | 7 | — |
-| **Total checked** | **431** | **150** | **281** | **150** | **0** |
+| New global candidates (day 23) | 225 | 12 | 213 | 12 | 0 |
+| **Total checked** | **656** | **162** | **494** | **162** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -64,6 +65,8 @@ Day 16 added 1 built connector (`STRIKE`) and checked 9 new candidates (7 named,
 Day 17 added 3 built connectors (`BINANCE_US`, `XBO`, `KALSHI`) and checked 11 new candidates plus a Bitexen recheck. Built connectors now: 137 (`DEMO` + 136 live read-only connectors).
 
 Day 18 added 4 built connectors (`HIBT`, `NONKYC`, `BITCOIN_DE`, `LCX`). `LCX` was earlier recorded as fail and is moved to pass: its official FAQ confirms API keys are created self-serve with a Read and/or Write choice. Day 18 checked 21 new candidates (3 pass, 18 fail), rechecked `LCX` (fail to pass), `FUTU`, `POLONIEX` and `EXMO` (stay fail). Built connectors now: 141 (`DEMO` + 140 live read-only connectors).
+
+Day 23 checked 225 new names beyond the 431 already scanned and added 12 built connectors (`ARIES`, `PAYSERA`, `BINANCE_TH`, `OKX_TR`, `KUCOIN_TR`, `BYBIT_TR`, `COINCATCH`, `FMFW`, `YOBIT`, `EXTENDED`, `LIGHTER`, `NOVIG`); 40 near-misses, 171 fails and 2 dropped research passes (`COSMIC_TRADE`, `ASTER`) count as fail. Built connectors now: 162 (`DEMO` + 161 live read-only connectors); checked 656, pass 162, fail 494, queued 0.
 
 Note on the day 11 row: 33 new names were checked (4 pass, 29 fail). Two day 7 fails were rechecked and moved to pass (`COINW`, `BINGX`), so the row shows 6 pass and 27 fail net. `TAPBIT` was rechecked and stays fail (already counted on day 9).
 
@@ -876,3 +879,48 @@ Queued passes to build: none. Day 22 checked 7 new candidates (2 pass, 5 fail) a
 | Cointree | Stay fail | No official API docs found. |
 
 Note: Day 22 new-candidate count is 7 checked = 2 pass + 5 fail. Seven rechecks move earlier fails to pass (−7 fail, +7 pass) without adding to checked. Built connectors now: 150 (`DEMO` + 149 live read-only connectors); checked 431, pass 150, fail 281; queued 0.
+
+## Day 23 — wider sweep beyond the 431 already scanned (2027-01-02)
+
+Queued passes to build: none. Day 23 checked 225 new names not in this sheet (US/Canada, UK/Europe, Asia-Pacific, India/Middle East/Africa, Latin America, global CEX, perp/prediction venues, and personal-token bank APIs), applying the same strict rule. 12 passed and were built in the same run; 2 research passes (Cosmic Trade, Aster) were dropped at implementation verification and count as fail; 40 near-misses and 171 fails also count as fail. Day 23 icons are SVG monograms (`assets/icons/<ID>.svg`) instead of PNG logos. No live order is placed and nothing is wired into Qualo.
+
+### Built in day 23 (12)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Aries | `ARIES` | United States | pass | Personal-token OAuth2 client, client-credentials grant, scopes `account:information`/`position:information`/`order:information` separate from `order:execution`, no API fee; accounts, balance, positions, order history (transactions = executed orders only, 90-day cap) | Yes (Client Center > API) | Yes | Yes | https://www.aries.com/docs/api-reference/oauth2/client-credentials |
+| Paysera | `PAYSERA` | Europe | pass | Personal access token, free and self-service, `accounts:read`/`statements:read` separate from transfer write scopes; full-balance and statements (account number is a credential, no list-accounts endpoint) | Yes (online banking) | Yes | Yes | https://developers.paysera.com/guides/personal-access-token |
+| Binance TH | `BINANCE_TH` | Thailand | pass | Separate Thai exchange, `https://api.binance.th`, Read-only scope separate from Trading; accountV2 balances, deposit/withdraw history, userTrades with optional symbol | Yes (API Management) | Yes | Yes | https://www.binance.th/api-docs/en/ |
+| OKX TR | `OKX_TR` | Turkey | pass | Turkey host `https://tr.okx.com` confirmed in TR docs, Read permission separate from Trade/Withdraw; account balance and spot fills history | Yes (my-api page) | Yes | Yes | https://tr.okx.com/docs-v5/en/ |
+| KuCoin TR | `KUCOIN_TR` | Turkey | pass | Separate deployment `https://api.kucoin.tr`, General permission for accounts/ledgers/withdrawals separate from Spot Trading/Transfer | Yes | Yes | Yes | https://www.kucoin.tr/docs/rest/account/basic-info/get-account-list-spot-margin-trade_hf |
+| Bybit TR | `BYBIT_TR` | Turkey | pass | Turkey host `https://api.bybit.tr`, self-serve keys at bybit.tr, `readOnly=1` documented; unified wallet/funding balances and transaction log | Yes (bybit.tr API management) | Yes | Yes | https://bybit-exchange.github.io/docs/v5/guide |
+| CoinCatch | `COINCATCH` | Global crypto exchanges | pass | Read-Only permission default/mandatory, separate from Trade/Transfer/Withdraw; spot assets and bills | Yes | Yes | Yes | https://coincatch.github.io/github.io/en/spot/ |
+| FMFW.io | `FMFW` | Global crypto exchanges | pass | Self-serve keys with distinct access rights; "Orderbook, History, Trading balance" separate from order placement/withdrawal; spot/wallet balances and trade history (Basic auth) | Yes (API Settings) | Yes | Yes | https://api.fmfw.io/ |
+| YoBit | `YOBIT` | Global crypto exchanges | pass | Info privilege separate from trade/withdraw; connector rejects keys with trade/withdraw rights; getInfo balances and TradeHistory | Yes | Yes | Yes | https://yobit.net/en/api |
+| Extended | `EXTENDED` | Global crypto exchanges | pass | Per-sub-account API key is read-only by design (writes also need Stark signature, which the connector rejects holding); balance, positions, trades, asset operations | Yes (API management) | Yes | Yes | https://api.docs.extended.exchange/ |
+| Lighter | `LIGHTER` | Global crypto exchanges | pass | Self-serve `ro:` read-only tokens with read scopes only; connector accepts only `ro:` tokens and rejects trading keys/expired tokens; account, positions, history | Yes (read-only tokens page) | Yes | Yes | https://docs.lighter.xyz/developers/integration-guides/api-keys |
+| Novig | `NOVIG` | United States | pass | Self-serve signed keys, `management::read` scope verified in connect and over-privileged keys rejected; subaccount balances, positions, fills, ledger (location checks can return 451) | Yes (Profile > Settings > Novig API) | Yes | Yes | https://docs.novig.com/api/api-keys |
+
+### Research passes dropped at implementation (2, count as fail)
+
+| Broker | Result | Why |
+| --- | --- | --- |
+| Cosmic Trade | Fail | Official docs verify self-serve read/trade permissions, no withdrawal permission and exact signing, but publish no response field names or examples for account/balances/positions/trades/statement — mapping would be invented. Revisit if response schemas are published. |
+| Aster | Fail | V3 agent-wallet read-only flags are documented, but EIP-712 signing needs Keccak-256 + secp256k1 recovery, not portable with node:crypto alone across Node >=20 and no runtime dependency is approved. Revisit if a signing dependency is approved or engines move to Node >=24. Deposit also required for V3. |
+
+### Near-misses (40, count as fail)
+
+Business/admin-only or paid-plan or unverified-read-only names that came close: Mercury, Brex, Ramp (US business fintech, admin tokens, not personal retail; Ramp free/API agreement also unverified); Composer, Fennel (API requires paid plan); Prosper Investor API (no read-only scope, stale docs); Polymarket US (retail key has no read-only scope, scoped API is institutional); Bullish (qualified-investor leaning, read-only evidence conflicting, schemas unverified); SpectroCoin (read scopes documented, no official free confirmation); Firi (retail self-serve/read-only/free unverified); Exante (EUR 50,000 deposit + pricing discussion); InCred Money Broking (fixed `orders holdings` scope); Shark Exchange (read-only/free not officially documented); Investec Private Banking (private-banking, paid account, JS-blocked reference); Airtm (enterprise/B2B, sales-quoted fees); BitcoinToYou, FlowBTC, SouthXchange (official self-serve/read-only/free unverified); P2PB2B, Remitano (no documented selectable read-only permission); Orderly Network (read scope enforcement not confirmed in production); ApeX Omni, Aevo, edgeX (API-key-alone write capability not ruled out / read-only undocumented); Derive (official session-key scope table unverified); Hyperliquid, dYdX v4, Vertex, Drift, GMX, Nado, Ostium, Pacifica, Avantis (wallet/agent signing or public reads only, no read-only key/scope); Polymarket international, Manifold, Limitless, Myriad, ProphetX (trading-capable keys, no read-only scope); Betfair Exchange (read-only live key not permitted, live activation fee/approval); Up Bank (personal access token with no selectable read-only scope).
+
+### Fails (171, by category)
+
+- **US & Canada (36):** Wealthsimple, SoFi Invest, Firstrade, Fidelity, Vanguard, Merrill Edge, Betterment, Wealthfront, M1 Finance, Acorns, TD Direct Investing, RBC Direct Investing, BMO InvestorLine, Scotia iTRADE, Qtrade, National Bank Direct Brokerage, CI Direct Trading, CI Direct Investing, Neo Financial, KOHO, Tangerine, EQ Bank, Varo, SogoTrade, Zacks Trade (no official public retail API/key); Ally Invest (legacy API retired); Robinhood equities (crypto-only REST already built, equities MCP-only); Chime, Relay (partner/MCP only); FOREX.com, Lightspeed, Cobra Trading (application/certification, not self-serve); Ironbeam, NinjaTrader, AMP Futures, Optimus Futures (paid API/data fees or funded minimums).
+- **UK & Europe (31):** Bankera, Coinhouse, Safello, Shares, justTRADE (corporate/partner/B2B); Darwinex, Coinmerce, Young Platform, BISON, Coinmotion, Freetrade, flatex, MeDirect, MyInvestor, Plus500, City Index, Monese, Bitstack, Genome, 21bitcoin, Coinfinity, Relai (no official retail read-only API/token verified); Lightyear (MCP only); Finst (officially no API); Fineco, N26, Lunar, Kroo, Zopa (PSD2/TPP licence only); Vivid, Smartbroker+ (paid plan required).
+- **Asia-Pacific (18):** DMM Bitcoin, HKVAEX, Elbaite, Easy Crypto NZ (defunct/closed/ended); HOYA BIT, Rybit, PantherTrade, Triv, SINEGY, ONUS, Flybit, BitPrime, Caleb & Brown, SelfWealth, SBI Securities, Rakuten Securities (no public self-serve read-only API verified); Syfe, Pearler (no API / MCP only).
+- **India/Middle East/Africa (21):** KoinBX (public data only), SunCrypto, Revix/Altify, Lemonn, BlinkX, Flitpay, Jainam, Axis Direct, Bajaj Broking, Bits of Gold, Derayah, Hisa, Bitsika (no retail self-serve read-only API, partner/approval, or unverified); M2, Koinim (discontinued/liquidation); Fasset (enterprise B2B); BuyCoins (email application); Baraka, Thndr, Sarwa (MCP/private only); ProStocks (paid API subscription + approval).
+- **Latin America (33):** Coinext, Biscoint, ArgenBTC, Tauros, Volabit, BitInka (closed/defunct); Walltime, Bitcambio, XP Investimentos, Toro, SatoshiTango, ChileBit, Balanz, Bull Market Brokers, Fiwind, Let'sBit, GBM, Kuspit, Fluyez, Tyba, Wenia, Littio, Racional, Vest, Reserve/RPay, Decrypto (no official retail read-only API verified); BTG Pactual, Warren, Banco Inter (business/partner/paid); Trii, Hapi, Nubank (MCP/aggregator only); Mercado Pago (merchant APIs, no personal balance API).
+- **Global CEX (8):** Aibit, Exrates (no documented official API); Margex, StormGain, BKEX, Coinflare (defunct/wind-down/warnings); CREX24 (docs unverifiable); Mercoin (no public personal API).
+- **Derivatives/prediction (6):** Smarkets (approval + fee), Matchbook (session token, metered pricing), PredictIt (public data only), Bitnomial, ForecastEx (institutional/FCM paths), Vest Markets (docs not yet available).
+- **Banks/personal-token (18):** Grasshopper Bank, Bank of London, Holvi, Kontist, PiggyVest, Cowrywise, Risevest, Mashreq (business/partner APIs); InvestEngine, Endowus, StashAway, Kernel Wealth, Plum, Kuvera, Rakuten Bank, Wio Bank (no public personal API/token); PeerBerry (unofficial private endpoints); Finary (MCP/unofficial only).
+
+Note: Day 23 count is 225 checked = 12 pass + 213 fail (40 near-misses + 171 fails + 2 dropped research passes). Built connectors now: 162 (`DEMO` + 161 live read-only connectors); checked 656, pass 162, fail 494; queued 0.

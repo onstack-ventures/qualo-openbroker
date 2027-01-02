@@ -150,6 +150,18 @@ import { GrvtConnector } from './grvt/index.js';
 import { OurbitConnector } from './ourbit/index.js';
 import { GateTrConnector } from './gatetr/index.js';
 import { BrasilBitcoinConnector } from './brasilbitcoin/index.js';
+import { AriesConnector } from './aries/index.js';
+import { PayseraConnector } from './paysera/index.js';
+import { BinanceThConnector } from './binanceth/index.js';
+import { OkxTrConnector } from './okxtr/index.js';
+import { KuCoinTrConnector } from './kucointr/index.js';
+import { BybitTrConnector } from './bybittr/index.js';
+import { CoinCatchConnector } from './coincatch/index.js';
+import { FmfwConnector } from './fmfw/index.js';
+import { YoBitConnector } from './yobit/index.js';
+import { ExtendedConnector } from './extended/index.js';
+import { LighterConnector } from './lighter/index.js';
+import { NovigConnector } from './novig/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -303,5 +315,17 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new GrvtConnector())
     .register(new OurbitConnector())
     .register(new GateTrConnector())
-    .register(new BrasilBitcoinConnector());
+    .register(new BrasilBitcoinConnector())
+    .register(new AriesConnector())
+    .register(new PayseraConnector())
+    .register(new BinanceThConnector())
+    .register(new OkxTrConnector())
+    .register(new KuCoinTrConnector())
+    .register(new BybitTrConnector())
+    .register(new CoinCatchConnector())
+    .register(new FmfwConnector())
+    .register(new YoBitConnector())
+    .register(new ExtendedConnector())
+    .register(new LighterConnector())
+    .register(new NovigConnector());
 }
